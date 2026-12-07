@@ -44,6 +44,17 @@
   .fgrid>div{display:flex;flex-direction:column;justify-content:flex-end}
   .fgrid>div>label{margin:12px 0 4px}
   .fgrid:first-child>div>label{margin-top:0}
+  /* Jurisdiction-version control: input plus a small Auto badge. The wrapper keeps
+     the input's height identical to its neighbours so the row stays on one line. */
+  .jverrow{position:relative}
+  .jverauto{position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+    color:var(--accent);background:#eef5fd;border:1px solid #cfe0f5;border-radius:4px;
+    padding:1px 5px;pointer-events:none}
+  .jverauto.manual{color:#8a6d1f;background:#fdf6e3;border-color:#eddfae}
+  #jver{padding-right:44px}
+  .jvernote{margin-top:6px!important;padding:6px 9px;border-left:2px solid #cfe0f5;
+    background:#fafcfe;border-radius:0 4px 4px 0}
   @media (max-width:560px){
     .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
   }
@@ -167,22 +178,26 @@
         <div class="grid3 fgrid">
           <div>
             <label>Jurisdiction ver.
-              <span class="hint" style="display:inline;font-weight:400" title="Fixed 2-byte header field, 00–99. Each jurisdiction numbers its own revisions: new local data fields, image compression, digital signatures, truncation conventions.">?</span>
+              <span class="hint" style="display:inline;font-weight:400" title="Fixed 2-byte header field, 00–99. Each jurisdiction numbers its own revisions: new local data fields, image compression, digital signatures, truncation conventions. AAMVA publishes no register, so this tool derives it and shows its basis.">?</span>
             </label>
-            <input id="jver" value="00" maxlength="2" pattern="[0-9]{2}" inputmode="numeric"
-                   placeholder="00"
-                   oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,2)">
+            <div class="jverrow">
+              <input id="jver" value="00" maxlength="2" pattern="[0-9]{2}" inputmode="numeric"
+                     placeholder="00" title="Type a value to override the automatic choice"
+                     oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,2); onJverEdit()">
+              <span class="jverauto" id="jverauto">Auto</span>
+            </div>
           </div>
           <div><label>Columns</label><input id="columns" type="number" value="10" min="2" max="20"></div>
           <div><label>Error corr.</label><input id="ecl" type="number" value="5" min="0" max="8"></div>
         </div>
-        <p class="hint" style="margin:8px 0 0">
-          <strong>Jurisdiction ver.</strong> is a fixed two-byte field (00–99) in the
-          barcode header. Each jurisdiction numbers its <em>own</em> revisions within an
-          AAMVA version — added local data elements, image compression, digital
-          signatures, new truncation rules. It is independent of the AAMVA version, and
-          no central register of current values is published; <code>00</code> is the
-          safe starting point, <code>01</code> is common where signing was added.
+        <p class="hint jvernote" id="jvernote" style="margin:8px 0 0"></p>
+        <p class="hint" style="margin:6px 0 0">
+          AAMVA publishes <strong>no register</strong> for this field — each agency counts
+          its own revisions, so no lookup table of current values exists. The tool derives
+          the value per jurisdiction and shows the basis. To get the true value, scan a
+          real card's barcode and read bytes 17–18 of the header; type it in to override.
+          <code>00</code> is the standard's starting value; <code>01</code> is common where
+          a state added signing.
         </p>
       </div>
     </div>
@@ -753,6 +768,7 @@ PDF417 regression ............... PASS    untouched</code></pre>
 const JURIS = {{ jurisdictions|tojson }};
 const SAMPLE = {{ sample|tojson }};
 window.IIN_REGISTER = {{ iin_register|tojson }};
+window.JVER_MAP = {{ jver_map|tojson }};
 let LAST = null;
 
 /* ---------- jurisdiction select ---------- */
@@ -769,6 +785,7 @@ function onJuri(){
   if(!j) return;
   // sensible version default
   document.getElementById('version').value = j.default_version === '11' ? '11' : '10';
+  applyAutoJver();
   const can = j.country==='CAN';
   document.getElementById('hunit').textContent = can ? '(cm)' : '(in)';
   const wu = document.getElementById('wunit');
@@ -798,6 +815,64 @@ function toggleV11(){
 }
 countrySel.onchange = fillJuri;
 juriSel.onchange = onJuri;
+
+/* ---------- Jurisdiction version: automatic per jurisdiction ----------
+   AAMVA keeps no register for this field, so there is nothing to look up. The
+   tool derives a value per jurisdiction and states its basis in #jvernote.
+   The field stays editable: scanning a real card and reading header bytes
+   17–18 is the only authoritative source, so a typed value wins until reset. */
+let JVER_MANUAL = false;
+let JVER_LAST = '';
+
+function jverInfo(){
+  const code = juriSel.value;
+  const m = (window.JVER_MAP || {})[code];
+  const ver = document.getElementById('version').value;
+  const j = JURIS.find(x=>x.code===code) || {};
+  if(m) return {value:m.value, short:`${j.name||code} → ${m.value}`, reason:m.reason};
+  return {value:'00', short:`${j.name||code} → 00`,
+          reason:`${j.name||code} starts at 00, as every jurisdiction does under AAMVA v${ver}.`};
+}
+
+function applyAutoJver(){
+  if(JVER_MANUAL) return;
+  const info = jverInfo();
+  const el = document.getElementById('jver');
+  el.value = info.value;
+  JVER_LAST = info.value;
+  const note = document.getElementById('jvernote');
+  if(note) note.innerHTML = `<strong>Auto · ${info.short}.</strong> ${esc(info.reason)} ` +
+    `Every jurisdiction begins at <code>00</code> (AAMVA D.12.3) and only the agency knows ` +
+    `when it has counted higher — there is no central list to check.`;
+}
+
+function onJverEdit(){
+  const el = document.getElementById('jver');
+  // Typing the automatic value back in is not an override.
+  JVER_MANUAL = el.value !== '' && el.value !== JVER_LAST;
+  paintJverBadge();
+  if(!JVER_MANUAL) applyAutoJver();
+}
+
+function paintJverBadge(){
+  const b = document.getElementById('jverauto');
+  if(!b) return;
+  b.textContent = JVER_MANUAL ? 'Manual' : 'Auto';
+  b.classList.toggle('manual', JVER_MANUAL);
+  b.title = JVER_MANUAL
+    ? 'Your value is used. Clear the field to return to the automatic choice.'
+    : 'Derived per jurisdiction. Type a value to override.';
+}
+
+// Clearing the field hands control back to the automatic choice.
+document.getElementById('jver').addEventListener('blur', function(){
+  if(this.value === ''){ JVER_MANUAL = false; applyAutoJver(); paintJverBadge(); }
+});
+// Changing the AAMVA version re-derives: the jurisdiction's revision count is
+// only meaningful within a version.
+document.getElementById('version').addEventListener('change', ()=>{
+  if(!JVER_MANUAL) applyAutoJver();
+});
 document.getElementById('version').onchange = toggleV11;
 
 /* ---------- Z rows ---------- */

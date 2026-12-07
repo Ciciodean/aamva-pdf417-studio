@@ -24,7 +24,7 @@ app = Flask(__name__)
 
 # Bumped whenever the UI changes shape, so a stale browser cache is obvious
 # on screen rather than a silent "it's still there" report.
-BUILD_STAMP = "2026-12-07p"
+BUILD_STAMP = "2026-12-07q"
 
 
 @app.after_request
@@ -74,12 +74,16 @@ def index():
         for k, v in sorted(core.JURISDICTIONS.items(),
                            key=lambda kv: (kv[1]["country"], kv[1]["name"]))
     ]
+    # Derived per-jurisdiction; AAMVA publishes no register for this field.
+    jver_map = {k: core.auto_jurisdiction_version(k, v["default_version"])
+                for k, v in core.JURISDICTIONS.items()}
     return render_template(
         "index.html",
         jurisdictions=core.jurisdiction_choices(),
         sample=SAMPLE_PERSONA,
         labels=core.LABELS,
         iin_register=register,
+        jver_map=jver_map,
         build=BUILD_STAMP,
     )
 
@@ -110,6 +114,18 @@ def api_iin_csv():
     data = io.BytesIO(buf.getvalue().encode())
     return send_file(data, mimetype="text/csv", as_attachment=True,
                      download_name="aamva_iin_reference.csv")
+
+
+@app.get("/api/jurisdiction-version")
+def api_jurisdiction_version():
+    """Derive the Jurisdiction Version Number for a jurisdiction.
+
+    AAMVA publishes no register for this field, so the answer carries its own
+    basis — the caller should show ``reason`` rather than a bare number.
+    """
+    code = (request.args.get("jurisdiction") or "VA").upper()
+    version = request.args.get("version") or None
+    return jsonify(core.auto_jurisdiction_version(code, version))
 
 
 @app.post("/api/build")

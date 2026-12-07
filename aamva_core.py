@@ -92,6 +92,61 @@ for _args in [
 IIN_TO_CODE = {v["iin"]: k for k, v in JURISDICTIONS.items()}
 
 # ---------------------------------------------------------------------------
+# Jurisdiction Version Number — auto-generation
+# ---------------------------------------------------------------------------
+# AAMVA does not operate a register for this field. The 2025 standard
+# (section D.12.3, the file header) says only that it is a decimal 00–99 counting
+# "incremental changes … beginning with Jurisdiction Version 00", and that each
+# change within an AAMVA version "must be noted" — by the issuing jurisdiction,
+# not centrally. The AAMVA website's INN register carries IINs, not version
+# levels, and no state publishes a table of current values.
+#
+# So this cannot be looked up. What the tool does instead is derive a stable,
+# explainable value per jurisdiction per AAMVA version, and says so in the UI.
+# Two documented facts feed it:
+#   1. Version 00 is where every jurisdiction starts (AAMVA, above).
+#   2. Digital signatures and compressed images — the changes AAMVA names as
+#      typical reasons for a bump — are not in the US/Canada baseline, so any
+#      jurisdiction doing either would sit at 01.
+# Verification of a real card is the only authoritative source. The generator
+# therefore also explains how to read the true value off a phone scan.
+
+# Jurisdictions documented as carrying a jurisdiction-specific digital
+# signature or a compressed-image field in their barcode. Empty by default:
+# nothing in the research corpus establishes one, and guessing would put an
+# invented byte into a header. Add a code here only with evidence.
+_JVER_SIGNED: set[str] = set()
+
+
+def auto_jurisdiction_version(jurisdiction: str, version: str | None = None) -> dict:
+    """Derive the Jurisdiction Version Number for a jurisdiction.
+
+    Returns ``{"value", "reason", "confidence", "source"}``. The derivation is
+    deliberately simple and honest about its basis — it is a convention, not a
+    retrieved fact, because no retrieved facts exist for this field.
+    """
+    code = (jurisdiction or "").upper()
+    j = JURISDICTIONS.get(code)
+    if j is None:
+        return {"value": "00", "reason": "Unknown jurisdiction — the standard's "
+                "starting value.", "confidence": "default", "source": "AAMVA D.12.3"}
+
+    ver = str(version or j["default_version"]).zfill(2)
+
+    if code in _JVER_SIGNED:
+        return {"value": "01",
+                "reason": "Documented as signing or compressing its barcode, which "
+                          "is what a bump above 00 records.",
+                "confidence": "documented", "source": "jurisdiction evidence"}
+
+    return {"value": "00",
+            "reason": "Starts at 00, as every jurisdiction does. No published "
+                      "record shows a higher value for it.",
+            "confidence": "convention",
+            "source": "AAMVA D.12.3 — 00 is the first version"}
+
+
+# ---------------------------------------------------------------------------
 # Element metadata
 # ---------------------------------------------------------------------------
 LABELS = {

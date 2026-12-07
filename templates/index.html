@@ -88,6 +88,14 @@
   .tabpane{padding:14px 18px 18px;display:none}
   .tabpane.on{display:block}
   .hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+  /* Download affordances sit directly under each symbol, not in a separate tab */
+  .dlrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:9px}
+  .dlbtn{padding:7px 14px;font-size:13px;text-decoration:none}
+  .dlbtn.off{opacity:.4;pointer-events:none}
+  .dlall{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    padding:0 18px 16px;margin-top:4px;border-top:1px solid var(--line);padding-top:14px}
+  .dlall .hint{margin:0}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
   .spin{display:inline-block;width:14px;height:14px;border:2px solid #cfe0f2;border-top-color:#fff;
     border-radius:50%;animation:s .7s linear infinite}
   @keyframes s{to{transform:rotate(360deg)}}
@@ -293,6 +301,11 @@
           <div class="preview" id="preview" style="min-height:150px;padding:12px">
             <div class="empty" style="padding:30px 10px;font-size:13px">Not generated yet</div>
           </div>
+          <div class="dlrow">
+            <a class="btn primary dlbtn" id="dlPngTop" href="#" download="aamva-pdf417.png">
+              ⬇ Download PDF417</a>
+            <span class="hint" id="dlPngTopHint">PNG, 1:1 pixels</span>
+          </div>
         </div>
         <div>
           <div style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0b5cad;margin-bottom:6px">
@@ -301,11 +314,24 @@
           <div class="preview" id="c128previewTop" style="min-height:150px;padding:12px">
             <div class="empty" style="padding:30px 10px;font-size:13px">Not generated yet</div>
           </div>
+          <div class="dlrow">
+            <a class="btn primary dlbtn" id="dlC128Top" href="#" download="aamva-code128.png">
+              ⬇ Download Code 128</a>
+            <span class="hint" id="dlC128TopHint">PNG, 1:1 pixels</span>
+          </div>
         </div>
       </div>
 
       <div class="stats" id="stats"></div>
       <div class="stats" id="c128statsTop" style="padding-top:0"></div>
+
+      <div class="dlall">
+        <button class="btn ghost" id="dlBoth" onclick="downloadBoth()" disabled>
+          ⬇ Download both barcodes</button>
+        <button class="btn ghost" id="dlCardTop" onclick="downloadCardBack()" disabled>
+          ⬇ Composite card-back PNG</button>
+        <span class="hint" id="dlAllHint">Generate first — then download either symbol or both.</span>
+      </div>
     </div>
 
     <div class="card">
@@ -885,7 +911,37 @@ function render(d){
   document.getElementById('payloadOut').innerHTML = pretty;
   document.getElementById('statusPills').innerHTML = '';
 
-  // download links
+  // ---- downloads, right under each symbol ----
+  const topP = document.getElementById('dlPngTop');
+  if(topP){
+    topP.href = 'data:image/png;base64,'+d.png;
+    const jur = (d.header && d.header.jurisdiction) || (d.derived && d.derived.jurisdiction)
+                || (juriSel && juriSel.value) || 'card';
+    topP.setAttribute('download', 'aamva-pdf417_v'+d.header.version+'_'+jur+'.png');
+    topP.classList.remove('off');
+  }
+  const topC = document.getElementById('dlC128Top');
+  const c128ok = !!(d.code128 && d.code128.ok);
+  if(topC){
+    if(c128ok){
+      topC.href = 'data:image/png;base64,'+d.code128.png;
+      topC.setAttribute('download', 'aamva-code128_'+d.code128.layout+'.png');
+      topC.classList.remove('off');
+      const h = document.getElementById('dlC128TopHint');
+      if(h) h.textContent = 'PNG · '+esc(d.code128.data);
+    } else {
+      topC.href = '#';
+      topC.classList.add('off');
+    }
+  }
+  const bothBtn = document.getElementById('dlBoth');
+  if(bothBtn) bothBtn.disabled = !c128ok;
+  const cardBtn = document.getElementById('dlCardTop');
+  if(cardBtn) cardBtn.disabled = !d.card_back_png;
+  const allHint = document.getElementById('dlAllHint');
+  if(allHint) allHint.textContent = 'Generated — both symbols ready to download.';
+
+  // download links (Payload tab, kept for familiarity)
   document.getElementById('dlPng').href = 'data:image/png;base64,'+d.png;
   const dlC = document.getElementById('dlC128'), dlB = document.getElementById('dlCard');
   if(d.code128 && d.code128.ok){
@@ -1168,6 +1224,28 @@ function copyPayload(){
   navigator.clipboard.writeText(LAST.payload).then(()=>{
     const b = event.target; b.textContent='Copied ✓'; setTimeout(()=>b.textContent='Copy payload',1400);
   });
+}
+/* ---------- downloads ---------- */
+function saveDataUrl(url, filename){
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function downloadCardBack(){
+  if(!LAST || !LAST.card_back_png) return;
+  saveDataUrl('data:image/png;base64,'+LAST.card_back_png,
+              'aamva-cardback_both-barcodes.png');
+}
+function downloadBoth(){
+  if(!LAST) return;
+  const v = LAST.header.version;
+  const j = (LAST.header && LAST.header.jurisdiction) || (juriSel && juriSel.value) || 'card';
+  // Two PNGs. Fired with a short gap so browsers do not drop the second click.
+  saveDataUrl('data:image/png;base64,'+LAST.png,          'aamva-pdf417_'+v+'_'+j+'.png');
+  if(LAST.code128 && LAST.code128.ok){
+    setTimeout(()=>saveDataUrl('data:image/png;base64,'+LAST.code128.png,
+              'aamva-code128_'+LAST.code128.layout+'.png'), 350);
+  }
 }
 function downloadTxt(){
   if(!LAST) return;

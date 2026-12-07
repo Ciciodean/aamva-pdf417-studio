@@ -1,0 +1,3 @@
+# Render (persistent web service) needs a WSGI server; Vercel does not.
+-r requirements.txt
+gunicorn>=21.2

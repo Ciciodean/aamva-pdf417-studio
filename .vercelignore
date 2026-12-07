@@ -1,0 +1,24 @@
+# Local dev / tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Not needed in the serverless bundle
+cli.py
+samples/
+research/
+*.md
+push_to_github.sh
+
+# Never ship secrets or local env files
+.env
+.env.*
+!.env.example
+
+# SCM
+.git/
+.gitignore

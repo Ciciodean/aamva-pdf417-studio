@@ -13,7 +13,10 @@ workflows. Generated barcodes are not credentials and carry no authority.
 from __future__ import annotations
 
 import re
+
 from datetime import date
+
+import fonts as _fonts
 
 # ---------------------------------------------------------------------------
 # Jurisdictions — AAMVA-published ISO Issuer Identification Numbers
@@ -602,10 +605,7 @@ def render_png(payload: str, columns: int = 10, security_level: int = 5,
         canvas = Image.new("RGB", (w, h + band), (255, 255, 255))
         canvas.paste(img, (0, 0))
         draw = ImageDraw.Draw(canvas)
-        try:
-            font = ImageFont.truetype("DejaVuSans-Bold.ttf", 30)
-        except Exception:
-            font = ImageFont.load_default()
+        font = _fonts.load(30, bold=True)
         bbox = draw.textbbox((0, 0), label, font=font)
         tw = bbox[2] - bbox[0]
         draw.text(((w - tw) / 2, h + 14), label, fill=(150, 30, 30), font=font)
@@ -766,10 +766,7 @@ def render_code128(data: str, module_width: float = 0.33,
         canvas = Image.new("RGB", (w, h + band), (255, 255, 255))
         canvas.paste(img, (0, 0))
         draw = ImageDraw.Draw(canvas)
-        try:
-            font = ImageFont.truetype("DejaVuSans-Bold.ttf", 28)
-        except Exception:
-            font = ImageFont.load_default()
+        font = _fonts.load(28, bold=True)
         bbox = draw.textbbox((0, 0), label, font=font)
         draw.text(((w - (bbox[2] - bbox[0])) / 2, h + 12), label,
                   fill=(150, 30, 30), font=font)
@@ -820,11 +817,7 @@ def render_card_back(payload: str, code128_data: str | None = None,
     d = ImageDraw.Draw(card)
 
     def F(size, bold=True):
-        name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
-        try:
-            return ImageFont.truetype(name, size)
-        except Exception:
-            return ImageFont.load_default()
+        return _fonts.load(size, bold=bold)
 
     def fit(img, box_w, box_h):
         """Resize preserving aspect ratio to fit inside box_w × box_h."""

@@ -37,6 +37,7 @@ import os
 import sys
 
 import aamva_core as core
+import fonts
 
 BASE = {
     "DCS": "SAMPLE", "DAC": "MICHAEL", "DAD": "JOHN", "DCU": "JR",
@@ -276,10 +277,7 @@ def cmd_code128(args):
             canvas = Image.new("RGB", (w, h + band), (255, 255, 255))
             canvas.paste(img, (0, 0))
             dr = ImageDraw.Draw(canvas)
-            try:
-                f = ImageFont.truetype("DejaVuSans-Bold.ttf", 26)
-            except Exception:
-                f = ImageFont.load_default()
+            f = fonts.load(26, bold=True)
             lbl = "SPECIMEN — NOT A CREDENTIAL"
             bb = dr.textbbox((0, 0), lbl, font=f)
             dr.text(((w - (bb[2] - bb[0])) / 2, h + 10), lbl,

@@ -18,6 +18,7 @@ from datetime import date
 from flask import Flask, jsonify, render_template, request, send_file
 
 import aamva_core as core
+import fonts
 
 app = Flask(__name__)
 
@@ -33,13 +34,16 @@ SAMPLE_PERSONA = {
 
 @app.get("/healthz")
 def healthz():
-    """Liveness probe for Render. Reports the register size so a half-loaded
-    deploy is visible rather than silently healthy."""
+    """Liveness probe. Reports register size and font resolution so a
+    half-broken deploy (missing fonts, short register) is visible rather
+    than silently reporting healthy."""
     import aamva_core as _c
     return jsonify({
         "ok": True,
         "jurisdictions": len(_c.JURISDICTIONS),
         "service": "aamva-pdf417-studio",
+        "fonts": fonts.describe(),
+        "platform": "vercel" if os.environ.get("VERCEL") else "local",
     })
 
 
@@ -273,10 +277,7 @@ def code128():
             canvas = Image.new("RGB", (w, h + band), (255, 255, 255))
             canvas.paste(img, (0, 0))
             dr = ImageDraw.Draw(canvas)
-            try:
-                f = ImageFont.truetype("DejaVuSans-Bold.ttf", 26)
-            except Exception:
-                f = ImageFont.load_default()
+            f = fonts.load(26, bold=True)
             lbl = "SPECIMEN — NOT A CREDENTIAL"
             bb = dr.textbbox((0, 0), lbl, font=f)
             dr.text(((w - (bb[2] - bb[0])) / 2, h + 10), lbl,

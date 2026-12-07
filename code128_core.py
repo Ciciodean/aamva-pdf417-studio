@@ -59,6 +59,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+import fonts as _fonts
+
 # ---------------------------------------------------------------------------
 # Element width patterns — one entry per symbol value 0..106.
 # Digits are module widths, alternating bar, space, bar, space, bar, space.
@@ -481,10 +483,7 @@ def render_symbol(enc: Encoding,
             x += wpx
 
     if show_hri:
-        try:
-            font = ImageFont.truetype("DejaVuSans.ttf", 18)
-        except Exception:
-            font = ImageFont.load_default()
+        font = _fonts.load(18)
         label = display_hri(enc)
         if show_check:
             label += f"   [check {enc.check_value:02d}]"
@@ -766,6 +765,7 @@ def parse_gs1(raw: str) -> dict:
 def _parse_gs1_hri(raw: str) -> dict:
     """Parse the bracketed human-readable form: (01)…(17)…(10)…"""
     import re
+
     out, errors = [], []
     # split into (ai)(value) chunks; each AI group starts with '(' digits ')'
     tokens = re.findall(r"\((\d{2,4})\)([^()]*)", raw)

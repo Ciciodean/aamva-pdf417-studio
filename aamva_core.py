@@ -679,6 +679,10 @@ def parse_payload(text: str) -> dict:
         elif eid in ("DDE", "DDF", "DDG"):
             row["value"] = {"T": "truncated", "N": "not truncated",
                             "U": "unknown"}.get(val, val)
+        elif eid in ("DDK", "DDL"):
+            # Annex D: these elements are either absent or "1". "1" means the
+            # issuing authority's system of record marked the holder so.
+            row["value"] = {"1": "yes"}.get(val, val)
         rows.append(row)
 
     derived = {

@@ -288,6 +288,27 @@
             Compliance Type (<code>DDA</code>) is sent as <code>F</code> — Annex D marks it
             mandatory for DHS-compliant cards, so it is not exposed as a toggle.
           </p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Indicators</legend>
+          <div class="grid2 fgrid">
+            <div><label>Organ donor (DDK)</label>
+              <select id="f_DDK">
+                <option value="">absent — not stated</option>
+                <option value="1">1 — organ donor</option>
+              </select>
+              <div class="hint">Annex&nbsp;D: either absent, or <code>1</code>. A blank box means
+                the card does not say — not that the holder is not a donor.</div>
+            </div>
+            <div><label>Veteran (DDL)</label>
+              <select id="f_DDL">
+                <option value="">absent — not stated</option>
+                <option value="1">1 — veteran</option>
+              </select>
+              <div class="hint">Same rule: absent or <code>1</code>. Optional in Annex&nbsp;D.</div>
+            </div>
+          </div>
           <div class="grid3 fgrid" id="v11row">
             <div><label>CDL (DDM) <sup>v11</sup></label>
               <select id="f_DDM"><option value="">absent</option><option value="1">1 — yes</option></select></div>
@@ -931,8 +952,9 @@ function collect(){
   if(wEl && wEl.value.trim() !== '')
     f[countrySel.value==='CAN' ? 'DAX' : 'DAW'] = wEl.value.trim();
   // DDA (Compliance Type) is mandatory in Annex D — "Required for DHS compliant
-  // licenses" — so it is emitted at F rather than being removed with the Flags
-  // section. DDK/DDL stay optional and are simply never sent by the UI now.
+  // licenses" — so it is emitted at F rather than exposed as a toggle.
+  // DDK (organ donor) and DDL (veteran) come through the ids list above and are
+  // only sent when the user picks a value; Annex D defines both as absent-or-"1".
   if(countrySel.value==='USA') f['DDA'] = 'F';
   // enhanced vs permit share one control, and only exist in v11
   const ddoEl = document.getElementById('f_DDO');

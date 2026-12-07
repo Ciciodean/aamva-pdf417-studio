@@ -24,7 +24,7 @@ app = Flask(__name__)
 
 # Bumped whenever the UI changes shape, so a stale browser cache is obvious
 # on screen rather than a silent "it's still there" report.
-BUILD_STAMP = "2026-12-07m"
+BUILD_STAMP = "2026-12-07n"
 
 
 @app.after_request
@@ -150,10 +150,15 @@ def build():
     scale = max(2, min(10, int(d.get("scale") or 4)))
     specimen = bool(d.get("specimen", False))   # default OFF: clean symbol
     label = "SPECIMEN — NOT A CREDENTIAL" if specimen else None
+    # Background is chosen per symbol: "white" (default) or "transparent".
+    bg_pdf = str(d.get("bg_pdf417") or "white").strip().lower()
+    bg_c128 = str(d.get("bg_code128") or "white").strip().lower()
+    t_pdf = bg_pdf == "transparent"
+    t_c128 = bg_c128 == "transparent"
 
     try:
         img = core.render_png(payload, columns=columns, security_level=ecl,
-                              scale=scale, label=label)
+                              scale=scale, label=label, transparent=t_pdf)
         ok, decoded = core.verify_roundtrip(img)
         buf = io.BytesIO()
         img.save(buf, "PNG")
@@ -183,7 +188,7 @@ def build():
                 mw = float(d.get("c128_module_width") or 0.33)
                 cimg = core.render_code128(
                     cdata, module_width=mw, module_height=15.0,
-                    write_text=True, label=label)
+                    write_text=True, label=label, transparent=t_c128)
                 cok, cfmt, cval = core.verify_symbol(cimg, "Code128")
                 import code128_core as c128eng
                 enc = c128eng.encode_code128(cdata)
@@ -212,6 +217,7 @@ def build():
 
     return jsonify({
         "ok": True,
+        "background": {"pdf417": bg_pdf, "code128": bg_c128},
         "payload": payload,
         "payload_pretty": payload.replace("\n", "\n").replace("\x1e", "<RS>").replace("\r", "<CR>"),
         "warnings": res["warnings"],
@@ -286,10 +292,12 @@ def code128():
         enc = c128.encode_code128(raw, start_set=start_set, fnc1_first=fnc1)
         mw = float(d.get("module_width") or 0.33)
         mh = float(d.get("module_height") or 15.0)
+        t_c128 = str(d.get("bg_code128") or d.get("background") or "white").strip().lower() == "transparent"
         img = c128.render_symbol(
             enc, module_px=max(1, round(mw / 25.4 * 300)),
             bar_height_px=max(10, round(mh / 25.4 * 300)),
-            show_hri=bool(d.get("write_text", True)))
+            show_hri=bool(d.get("write_text", True)),
+            transparent=t_c128)
         if d.get("specimen", False):
             from PIL import Image, ImageDraw, ImageFont
             band = 50

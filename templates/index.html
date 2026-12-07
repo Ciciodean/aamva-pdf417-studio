@@ -66,6 +66,9 @@
   .out{display:flex;flex-direction:column;gap:18px;min-width:0}
   .preview{text-align:center;padding:22px;background:
     repeating-linear-gradient(45deg,#fbfdff,#fbfdff 10px,#f6fafe 10px,#f6fafe 20px)}
+  /* checkerboard makes a transparent symbol obvious in the preview */
+  .preview.tp{background:
+    repeating-conic-gradient(#e8eef5 0% 25%, #ffffff 0% 50%) 50% / 18px 18px}
   .preview img{max-width:100%;border:1px solid #e3ebf2;border-radius:4px;background:#fff}
   .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
     padding:3px 10px;border-radius:999px;margin:0 6px 6px 0}
@@ -93,6 +96,12 @@
   .dlbtn{padding:7px 14px;font-size:13px;text-decoration:none}
   .dlbtn.off{opacity:.4;pointer-events:none}
   .c128dl{margin:14px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
+  /* background choice sits with the symbol it applies to */
+  .bground{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .bglabel{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--muted)}
+  .bgtog{width:auto;flex:0 0 auto}
+  .bgtog button{padding:5px 12px;font-size:12.5px}
   .c128home{margin:0 0 6px;padding:12px;border:1px solid var(--line);border-radius:9px;
     background:#fbfdff}
   .c128home .stats{padding-bottom:0}
@@ -306,6 +315,13 @@
             ⬇ Download PDF417</a>
           <span class="hint" id="dlPngTopHint">PNG, 1:1 pixels</span>
         </div>
+        <div class="bground">
+          <span class="bglabel">Background</span>
+          <div class="seg bgtog" id="bgPDF">
+            <button class="on" onclick="setBg('pdf417','white',this)">White</button>
+            <button onclick="setBg('pdf417','transparent',this)">Transparent</button>
+          </div>
+        </div>
       </div>
 
       <div class="stats" id="stats"></div>
@@ -321,16 +337,16 @@
 
     <div class="card">
       <div class="tabs">
-        <button class="on" data-tab="payload" onclick="tab('payload',this)">Payload</button>
+        <button class="on" data-tab="c128" onclick="tab('c128',this); buildC128();">Code 128</button>
+        <button data-tab="payload" onclick="tab('payload',this)">Payload</button>
         <button data-tab="fields" onclick="tab('fields',this)">Field table</button>
         <button data-tab="parse" onclick="tab('parse',this)">Decode / verify</button>
-        <button data-tab="c128" onclick="tab('c128',this); buildC128();">Code 128</button>
         <button data-tab="iin" onclick="tab('iin',this); renderIINTable();">Jurisdiction IINs</button>
         <button data-tab="ref" onclick="tab('ref',this)">Code 128 reference</button>
         <button data-tab="spec" onclick="tab('spec',this)">Spec notes</button>
       </div>
 
-      <div class="tabpane on" id="pane-payload">
+      <div class="tabpane" id="pane-payload">
         <div id="statusPills" style="margin-bottom:10px"></div>
         <pre id="payloadOut" style="min-height:90px">—</pre>
         <div class="row-btns">
@@ -364,7 +380,7 @@
         <div id="parseOut" style="margin-top:14px"></div>
       </div>
 
-      <div class="tabpane" id="pane-c128">
+      <div class="tabpane on" id="pane-c128">
 
         <div class="seg" id="c128mode" style="margin-bottom:14px">
           <button class="on" onclick="setC128Mode('amva',this)">Card data (AAMVA)</button>
@@ -456,6 +472,13 @@
             <a class="btn primary dlbtn" id="dlC128Tab" href="#" download="aamva-code128.png">
               ⬇ Download Code 128 PNG</a>
             <span class="hint" id="dlC128TabHint">Generate the barcode first</span>
+          </div>
+          <div class="bground">
+            <span class="bglabel">Background</span>
+            <div class="seg bgtog" id="bgC128">
+              <button class="on" onclick="setBg('code128','white',this)">White</button>
+              <button onclick="setBg('code128','transparent',this)">Transparent</button>
+            </div>
           </div>
           <div class="stats" id="c128statsTop" style="padding:10px 0 0"></div>
         </div>
@@ -809,6 +832,20 @@ document.getElementById('version').onchange = toggleV11;
 
 /* ---------- Z rows ---------- */
 
+/* ---------- background choice, per symbol ---------- */
+let BGMODE = { pdf417: 'white', code128: 'white' };
+async function setBg(which, mode, btn){
+  BGMODE[which] = mode;
+  // keep the segmented control in sync with the choice
+  const wrap = document.getElementById(which === 'pdf417' ? 'bgPDF' : 'bgC128');
+  if(wrap) wrap.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  // Regenerate so the preview, the checkerboard and the download all reflect
+  // the new setting. Awaited: without it the button appears to do nothing
+  // until the next round trip lands.
+  try{ await generateBoth(); }catch(e){}
+}
+
 /* ---------- collect form ---------- */
 function collect(){
   const f = {};
@@ -852,6 +889,8 @@ async function build(){
       security_level: +document.getElementById('ecl').value,
       ztype: '',
       zfields: {},
+      bg_pdf417: BGMODE.pdf417,
+      bg_code128: BGMODE.code128,
       c128_layout: (document.getElementById('c128layout').value || 'dck'),
       c128_custom: (document.getElementById('c128layout').value === 'custom')
                      ? (document.getElementById('c128custom').value || null) : null,
@@ -911,8 +950,11 @@ function render(d){
     topP.href = 'data:image/png;base64,'+d.png;
     const jur = (d.header && d.header.jurisdiction) || (d.derived && d.derived.jurisdiction)
                 || (juriSel && juriSel.value) || 'card';
-    topP.setAttribute('download', 'aamva-pdf417_v'+d.header.version+'_'+jur+'.png');
+    topP.setAttribute('download', 'aamva-pdf417_v'+d.header.version+'_'+jur
+                     +(BGMODE.pdf417==='transparent'?'_transparent':'')+'.png');
     topP.classList.remove('off');
+    const pvEl = document.getElementById('preview');
+    if(pvEl) pvEl.classList.toggle('tp', BGMODE.pdf417==='transparent');
   }
   // The Code 128 download lives in the Code 128 tab — one home per control.
   const c128ok = !!(d.code128 && d.code128.ok && d.code128.png);
@@ -1059,6 +1101,7 @@ async function buildC128(){
     module_width: +document.getElementById('c128mw').value || 0.33,
     module_height: +document.getElementById('c128mh').value || 15,
     write_text: document.getElementById('c128text').checked,
+    bg_code128: BGMODE.code128,
     start_set: (document.getElementById('c128start')||{}).value || 'auto',
   };
   if(C128MODE==='amva'){
@@ -1096,6 +1139,7 @@ async function buildC128(){
     // The symbol has exactly one home: the always-visible Symbols panel.
     pv.innerHTML = `<img alt="Code 128 symbol" src="data:image/png;base64,${d.png}" style="max-width:100%;max-height:230px">`;
     // keep the tab's download on the image now on screen
+    pv.classList.toggle('tp', BGMODE.code128==='transparent');
     window.__c128 = {ok:true, png:d.png, data:d.hri, layout:body.layout||'custom'};
     syncC128Download();
     const topStats = document.getElementById('c128statsTop');
@@ -1224,7 +1268,8 @@ function syncC128Download(){
   const c = window.__c128;
   if(c && c.ok && c.png){
     el.href = 'data:image/png;base64,' + c.png;
-    el.setAttribute('download', 'aamva-code128_' + c.layout + '.png');
+    el.setAttribute('download', 'aamva-code128_' + c.layout
+                   + (BGMODE.code128==='transparent'?'_transparent':'') + '.png');
     el.classList.remove('off');
     if(hint) hint.textContent = 'PNG · ' + c.data;
   } else {
@@ -1249,13 +1294,15 @@ function downloadBoth(){
   if(!LAST) return;
   const v = LAST.header.version;
   const j = (LAST.header && LAST.header.jurisdiction) || (juriSel && juriSel.value) || 'card';
-  saveDataUrl('data:image/png;base64,'+LAST.png, 'aamva-pdf417_v'+v+'_'+j+'.png');
+  saveDataUrl('data:image/png;base64,'+LAST.png,
+              'aamva-pdf417_v'+v+'_'+j+(BGMODE.pdf417==='transparent'?'_transparent':'')+'.png');
   // Take the Code 128 from the same object the tab's button uses, so the two
   // downloads can never disagree about which symbol they are saving.
   const c = window.__c128 || (LAST.code128 && LAST.code128.ok ? LAST.code128 : null);
   if(c && c.png){
     setTimeout(()=>saveDataUrl('data:image/png;base64,'+c.png,
-              'aamva-code128_'+(c.layout||'custom')+'.png'), 350);
+              'aamva-code128_'+(c.layout||'custom')
+              +(BGMODE.code128==='transparent'?'_transparent':'')+'.png'), 350);
   }
 }
 function downloadTxt(){

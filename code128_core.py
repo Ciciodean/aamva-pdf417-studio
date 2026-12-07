@@ -454,8 +454,15 @@ def render_symbol(enc: Encoding,
                   total_height_mm: float | None = None,
                   dpi: int = 300,
                   show_hri: bool = True,
-                  show_check: bool = False) -> "Image":
-    """Draw the symbol. Quiet zones are included (10 modules each side)."""
+                  show_check: bool = False,
+                  transparent: bool = False) -> "Image":
+    """Draw the symbol. Quiet zones are included (10 modules each side).
+
+    transparent=True leaves the background clear (alpha 0) so the symbol can
+    be dropped onto coloured card stock. Bars stay opaque black; scanners
+    need the bars dark and, ideally, the quiet zone clear — a transparent
+    quiet zone inherits whatever the card already has there.
+    """
     from PIL import Image, ImageDraw, ImageFont
 
     if module_px < 1:
@@ -470,7 +477,10 @@ def render_symbol(enc: Encoding,
 
     width_px = enc.width_modules_incl_quiet * module_px
     height_px = bar_height_px + text_px + 16
-    img = Image.new("RGB", (width_px, height_px), (255, 255, 255))
+    if transparent:
+        img = Image.new("RGBA", (width_px, height_px), (0, 0, 0, 0))
+    else:
+        img = Image.new("RGB", (width_px, height_px), (255, 255, 255))
     draw = ImageDraw.Draw(img)
 
     x = QUIET_ZONE_MODULES * module_px

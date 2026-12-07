@@ -624,18 +624,35 @@ def symbol_width_mm(columns: int, x_mm: float) -> float:
 
 def render_png(payload: str, columns: int = 10, security_level: int = 5,
                scale: int = 4, ratio: int = 3, x_mm: float = 0.25,
-               label: str | None = None):
-    """Render the payload to a PIL image (SPECIMEN labelling optional)."""
+               label: str | None = None, transparent: bool = False):
+    """Render the payload to a PIL image (SPECIMEN labelling optional).
+
+    transparent=True keeps the symbol on a clear alpha background so it can be
+    placed on coloured card stock. The symbol itself is black either way.
+    """
     from pdf417gen import encode, render_image
     codes = encode(payload, columns=columns, security_level=security_level)
     img = render_image(codes, scale=scale, ratio=ratio, padding=24).convert("RGB")
+    if transparent:
+        # White becomes fully transparent, dark stays opaque black. A hard
+        # threshold, not a graduated alpha: anti-aliased grey would blur the
+        # module edges and make bar widths ambiguous to a scanner.
+        import numpy as np
+        from PIL import Image
+        a = np.array(img.convert("RGB"), dtype=np.uint8)
+        white = (a[:, :, 0] > 240) & (a[:, :, 1] > 240) & (a[:, :, 2] > 240)
+        out = np.zeros((a.shape[0], a.shape[1], 4), dtype=np.uint8)  # black, alpha 0
+        out[:, :, 3] = np.where(white, 0, 255)
+        img = Image.fromarray(out, mode="RGBA")
     if label:
         from PIL import Image, ImageDraw, ImageFont
         # Reserve a clear band beneath the symbol so the label never touches it.
         band = 58
         w, h = img.size
-        canvas = Image.new("RGB", (w, h + band), (255, 255, 255))
-        canvas.paste(img, (0, 0))
+        mode = "RGBA" if transparent else "RGB"
+        bg = (0, 0, 0, 0) if transparent else (255, 255, 255)
+        canvas = Image.new(mode, (w, h + band), bg)
+        canvas.paste(img, (0, 0), img if transparent else None)
         draw = ImageDraw.Draw(canvas)
         font = _fonts.load(30, bold=True)
         bbox = draw.textbbox((0, 0), label, font=font)
@@ -771,7 +788,7 @@ def render_code128(data: str, module_width: float = 0.33,
                    module_height: float = 15.0, quiet_zone: float = 6.5,
                    font_size: int = 10, write_text: bool = True,
                    label: str | None = None, start_set: str | None = None,
-                   fnc1_first: bool = False):
+                   fnc1_first: bool = False, transparent: bool = False):
     """Render Code 128 to a PIL image using the native engine.
 
     Delegates to code128_core so the symbol is produced from the ISO/IEC 15417
@@ -791,14 +808,17 @@ def render_code128(data: str, module_width: float = 0.33,
     bar_px = max(10, round(module_height / 25.4 * dpi))
 
     img = c128.render_symbol(enc, module_px=module_px, bar_height_px=bar_px,
-                             show_hri=write_text, dpi=dpi)
+                             show_hri=write_text, dpi=dpi,
+                             transparent=transparent)
 
     if label:
         from PIL import Image, ImageDraw, ImageFont
         band = 54
         w, h = img.size
-        canvas = Image.new("RGB", (w, h + band), (255, 255, 255))
-        canvas.paste(img, (0, 0))
+        mode = "RGBA" if transparent else "RGB"
+        bg = (0, 0, 0, 0) if transparent else (255, 255, 255)
+        canvas = Image.new(mode, (w, h + band), bg)
+        canvas.paste(img, (0, 0), img if transparent else None)
         draw = ImageDraw.Draw(canvas)
         font = _fonts.load(28, bold=True)
         bbox = draw.textbbox((0, 0), label, font=font)

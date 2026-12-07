@@ -4,7 +4,7 @@
 
 | Build | Commit | Change |
 |---|---|---|
-| 2026-12-07r | `PENDING` | Columns and error-correction inputs removed — layout auto-fits the AAMVA symbol area, ECC pinned at the recommended 5 |
+| 2026-12-07r | `e0de071` | Columns and error-correction inputs removed — layout auto-fits the AAMVA symbol area, ECC pinned at the recommended 5 |
 | 2026-12-07q | `df4ec1c` | Jurisdiction version auto-generates per state, with its basis shown; `/api/jurisdiction-version` added |
 | 2026-12-07p | `ebbd15e` | Code 128 tab: everything below the symbol removed (codeword trace, check-character working, card-back layout preview, ISO/IEC 15417 table, reference footer note) |
 | 2026-12-07o | `91b04e7` | Code 128 renders bars only — HRI text removed by default |

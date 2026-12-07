@@ -24,7 +24,7 @@ app = Flask(__name__)
 
 # Bumped whenever the UI changes shape, so a stale browser cache is obvious
 # on screen rather than a silent "it's still there" report.
-BUILD_STAMP = "2026-12-07d"
+BUILD_STAMP = "2026-12-07h"
 
 
 @app.after_request
@@ -42,7 +42,7 @@ def _no_store_html(resp):
     return resp
 
 SAMPLE_PERSONA = {
-    "DCS": "SAMPLE", "DAC": "MICHAEL", "DAD": "JOHN", "DCU": "JR",
+    "DCS": "SAMPLE", "DAC": "MICHAEL", "DAD": "JOHN",
     "DBB": "2006-06-06", "DBD": "2022-06-06", "DBA": "2027-06-06",
     "DBC": "M", "DAU": "68", "DAY": "BRO", "DAW": "185",
     "DAG": "2300 WEST BROAD STREET", "DAI": "RICHMOND", "DAJ": "VA",

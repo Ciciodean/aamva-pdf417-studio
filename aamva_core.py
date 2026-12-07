@@ -414,6 +414,23 @@ def build_payload(profile: str, jurisdiction: str, fields: dict,
     if version not in ("09", "10", "11"):
         raise ValueError("version must be 09, 10 or 11")
 
+    # Jurisdiction Version Number is a FIXED two-byte field (Annex D, header
+    # byte 8, length 2): a decimal 00-99 noting each jurisdiction's own
+    # revisions to its barcode. Anything else corrupts the header — a
+    # non-numeric string writes letters into the header, and a 3-digit value
+    # shifts every subsequent byte, misaligning every subfile offset.
+    jv = str(jurisdiction_version if jurisdiction_version is not None else "00").strip()
+    if jv == "":
+        jv = "00"
+    if not jv.isdigit():
+        raise ValueError(
+            f"Jurisdiction version must be a decimal number 00-99, got {jurisdiction_version!r}")
+    jv = jv.zfill(2)
+    if len(jv) != 2:
+        raise ValueError(
+            f"Jurisdiction version must be exactly 2 digits (00-99), got {jurisdiction_version!r}")
+    jurisdiction_version = jv
+
     fields = dict(fields)
 
     # optional convenience: derive the under-21 date

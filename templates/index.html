@@ -35,8 +35,18 @@
     font:inherit;color:var(--ink);background:#fff}
   input:focus,select:focus,textarea:focus{outline:2px solid #bcd6f0;border-color:var(--accent)}
   textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;resize:vertical}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+  /* Form grids. The left column is 430px, so a three-up label routinely wraps to
+     two lines. A label used to push its own input down while the neighbour beside
+     it stayed up, so the row went out of line. Each cell is now a bottom-aligned
+     flex column: whatever the labels do, the inputs in a row share one baseline. */
+  .fgrid>div{display:flex;flex-direction:column;justify-content:flex-end}
+  .fgrid>div>label{margin:12px 0 4px}
+  .fgrid:first-child>div>label{margin-top:0}
+  @media (max-width:560px){
+    .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
+  }
   fieldset{border:1px solid var(--line);border-radius:8px;margin:14px 0 0;padding:6px 14px 14px}
   legend{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);padding:0 6px}
   .btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:7px;border:none;
@@ -100,14 +110,14 @@
   <div>
     <div class="notice">
       <strong>Test-data tool.</strong> For scanner QA, parser unit tests and training material.
-      All defaults are synthetic and are not credentials. Optional <em>SPECIMEN</em> caption available below.
+      All defaults are synthetic and are not credentials.
       Using a fabricated ID as real identification is a criminal offence in the U.S. and Canada.
     </div>
 
     <div class="card" style="margin-top:16px">
       <h2>Document</h2>
       <div class="body">
-        <div class="grid2">
+        <div class="grid2 fgrid">
           <div>
             <label>Country</label>
             <select id="country">
@@ -119,8 +129,6 @@
             <label>Jurisdiction</label>
             <select id="jurisdiction"></select>
           </div>
-        </div>
-        <div class="grid2">
           <div>
             <label>Document type</label>
             <select id="profile">
@@ -137,15 +145,26 @@
             </select>
           </div>
         </div>
-        <div class="grid3">
-          <div><label>Jurisdiction ver.</label><input id="jver" value="00" maxlength="2"></div>
+        <div class="grid3 fgrid">
+          <div>
+            <label>Jurisdiction ver.
+              <span class="hint" style="display:inline;font-weight:400" title="Fixed 2-byte header field, 00–99. Each jurisdiction numbers its own revisions: new local data fields, image compression, digital signatures, truncation conventions.">?</span>
+            </label>
+            <input id="jver" value="00" maxlength="2" pattern="[0-9]{2}" inputmode="numeric"
+                   placeholder="00"
+                   oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,2)">
+          </div>
           <div><label>Columns</label><input id="columns" type="number" value="10" min="2" max="20"></div>
           <div><label>Error corr.</label><input id="ecl" type="number" value="5" min="0" max="8"></div>
         </div>
-        <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:500">
-          <input type="checkbox" id="specimen" style="width:auto">
-          Add a <strong>SPECIMEN</strong> caption under the barcodes
-        </label>
+        <p class="hint" style="margin:8px 0 0">
+          <strong>Jurisdiction ver.</strong> is a fixed two-byte field (00–99) in the
+          barcode header. Each jurisdiction numbers its <em>own</em> revisions within an
+          AAMVA version — added local data elements, image compression, digital
+          signatures, new truncation rules. It is independent of the AAMVA version, and
+          no central register of current values is published; <code>00</code> is the
+          safe starting point, <code>01</code> is common where signing was added.
+        </p>
       </div>
     </div>
 
@@ -154,20 +173,17 @@
       <div class="body">
         <fieldset>
           <legend>Name</legend>
-          <div class="grid3">
+          <div class="grid3 fgrid">
             <div><label>Family name (DCS)</label><input id="f_DCS" value="SAMPLE"></div>
             <div><label>First name (DAC)</label><input id="f_DAC" value="MICHAEL"></div>
             <div><label>Middle (DAD)</label><input id="f_DAD" value="JOHN"></div>
           </div>
-          <div class="grid2" style="margin-top:8px">
-            <div><label>Suffix (DCU)</label><input id="f_DCU" value="JR"></div>
-            <div><label>Licence number (DAQ)</label><input id="f_DAQ" value="T64235789"></div>
-          </div>
+          <div><label>Licence number (DAQ)</label><input id="f_DAQ" value="T64235789"></div>
         </fieldset>
 
         <fieldset>
           <legend>Dates</legend>
-          <div class="grid3">
+          <div class="grid3 fgrid">
             <div><label>Date of birth</label><input id="f_DBB" type="date" value="2006-06-06"></div>
             <div><label>Issued</label><input id="f_DBD" type="date" value="2022-06-06"></div>
             <div><label>Expires</label><input id="f_DBA" type="date" value="2027-06-06"></div>
@@ -180,7 +196,7 @@
 
         <fieldset>
           <legend>Physical description</legend>
-          <div class="grid3">
+          <div class="grid3 fgrid">
             <div><label>Sex (DBC)</label>
               <select id="f_DBC"><option value="M">M — male</option><option value="F">F — female</option><option value="X">X — other/unspecified</option></select>
             </div>
@@ -198,7 +214,7 @@
         <fieldset>
           <legend>Address</legend>
           <div><label>Street (DAG)</label><input id="f_DAG" value="2300 WEST BROAD STREET"></div>
-          <div class="grid2">
+          <div class="grid2 fgrid">
             <div><label>City (DAI)</label><input id="f_DAI" value="RICHMOND"></div>
             <div><label>State/Prov (DAJ)</label><input id="f_DAJ" value="VA" maxlength="2" style="text-transform:uppercase"></div>
           </div>
@@ -208,39 +224,28 @@
 
         <fieldset>
           <legend>Driving privileges (DL only)</legend>
-          <div class="grid3">
+          <div class="grid3 fgrid">
             <div><label>Class (DCA)</label><input id="f_DCA" value="D"></div>
             <div><label>Restrictions (DCB)</label><input id="f_DCB" value="KL"></div>
             <div><label>Endorsements (DCD)</label><input id="f_DCD" value="PH"></div>
           </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Flags</legend>
-          <div class="grid3">
-            <div><label>REAL ID (DDA)</label>
-              <select id="f_DDA"><option value="F">F — compliant</option><option value="N">N — non-compliant</option></select>
-            </div>
-            <div><label>Organ donor (DDK)</label>
-              <select id="f_DDK"><option value="">absent</option><option value="1">1 — yes</option></select>
-            </div>
-            <div><label>Veteran (DDL)</label>
-              <select id="f_DDL"><option value="">absent</option><option value="1">1 — yes</option></select>
-            </div>
-          </div>
-          <div class="grid3" id="v11row">
+          <p class="hint" style="margin:10px 0 0">
+            Compliance Type (<code>DDA</code>) is sent as <code>F</code> — Annex D marks it
+            mandatory for DHS-compliant cards, so it is not exposed as a toggle.
+          </p>
+          <div class="grid3 fgrid" id="v11row">
             <div><label>CDL (DDM) <sup>v11</sup></label>
               <select id="f_DDM"><option value="">absent</option><option value="1">1 — yes</option></select></div>
-            <div><label>Non-domiciled (DDN)</label>
+            <div><label>Non-domiciled (DDN) <sup>v11</sup></label>
               <select id="f_DDN"><option value="">absent</option><option value="1">1 — yes</option></select></div>
-            <div><label>Enh. / Permit</label>
+            <div><label>Enh. / Permit <sup>v11</sup></label>
               <select id="f_DDO"><option value="">absent</option><option value="1">DDO — enhanced</option><option value="__ddp">DDP — permit</option></select></div>
           </div>
         </fieldset>
 
         <fieldset>
           <legend>Jurisdiction subfile (optional)</legend>
-          <div class="grid2">
+          <div class="grid2 fgrid">
             <div><label>Designator</label>
               <select id="ztype"><option value="">none</option></select></div>
             <div><label>Doc discriminator (DCF)</label><input id="f_DCF" value="2424244747474786102204"></div>
@@ -355,7 +360,7 @@
             <strong>AAMVA mandates no 1D symbol.</strong> Annex D requires PDF417 only, so a
             Code 128's content is jurisdiction-defined. Pick a layout — or test your own.
           </div>
-          <div class="grid2">
+          <div class="grid2 fgrid">
             <div>
               <label>Content layout</label>
               <select id="c128layout" onchange="buildC128()">
@@ -408,7 +413,7 @@
         </div>
 
         <!-- ---------- shared options ---------- -->
-        <div class="grid3" style="margin-top:12px">
+        <div class="grid3 fgrid" style="margin-top:12px">
           <div><label>X-dimension (mm)</label>
             <input id="c128mw" type="number" value="0.33" min="0.19" max="1.0" step="0.01" onchange="buildC128()"></div>
           <div><label>Bar height (mm)</label>
@@ -710,8 +715,9 @@ PDF417 regression ............... PASS    untouched</code></pre>
           <tr><td>Symbol ≤ 75.6 × 38.1 mm, Zone V of card</td><td>Adjust columns/scale to fit</td></tr>
           <tr><td>Grade ≥ 2.5/6/660 at print, unencrypted payload</td><td>Payload is plaintext by design; verify print with a grader</td></tr>
           <tr><td>Header + subfile offsets/lengths</td><td>✔ computed automatically</td></tr>
+          <tr><td>Jurisdiction Version Number — fixed 2 bytes, 00–99</td><td>✔ validated &amp; zero-padded; non-numeric or 3-digit values rejected (they corrupt the header)</td></tr>
           <tr><td>Date order USA/Canada · postal formats · units</td><td>✔ enforced from jurisdiction</td></tr>
-          <tr><td>Version-specific elements (DDM/DDN/DDO/DDP = v11 only)</td><td>✔ guarded</td></tr>
+          <tr><td>Version-specific elements (DDM/DDN/DDO/DDP = v11 only)</td><td>✔ hidden unless v11</td></tr>
         </table>
         <p class="hint">This is a data-layer tool: it guarantees structural conformance, not print grading, card security features or issuer authority.</p>
       </div>
@@ -755,8 +761,14 @@ function onJuri(){
 }
 function toggleV11(){
   const v11 = document.getElementById('version').value==='11';
-  document.getElementById('v11row').style.opacity = v11 ? 1 : .45;
-  ['f_DDM','f_DDN','f_DDO'].forEach(i=>document.getElementById(i).disabled = !v11);
+  // These elements do not exist in AAMVA v09/v10, so hide the row entirely
+  // rather than grey it out — a dimmed control reads as "broken", not "absent".
+  const row = document.getElementById('v11row');
+  if(row) row.style.display = v11 ? '' : 'none';
+  ['f_DDM','f_DDN','f_DDO'].forEach(i=>{
+    const el = document.getElementById(i);
+    if(el){ el.disabled = !v11; if(!v11) el.value = ''; }
+  });
 }
 countrySel.onchange = fillJuri;
 juriSel.onchange = onJuri;
@@ -785,16 +797,19 @@ function zfields(){
 /* ---------- collect form ---------- */
 function collect(){
   const f = {};
-  const ids = ['DCS','DAC','DAD','DCU','DAQ','DBB','DBD','DBA','DBC','DAU','DAY',
+  const ids = ['DCS','DAC','DAD','DAQ','DBB','DBD','DBA','DBC','DAU','DAY',
                'DAG','DAI','DAJ','DAK','DCA','DCB','DCD','DDK','DDL','DDM','DDN','DCF','DCK'];
   ids.forEach(k=>{
     const el = document.getElementById('f_'+k);
     if(el && el.value.trim() !== '') f[k] = el.value.trim();
   });
-  // REAL ID only applies in the US
-  if(countrySel.value==='USA') f['DDA'] = document.getElementById('f_DDA').value;
-  // enhanced vs permit share one control
-  const e = document.getElementById('f_DDO').value;
+  // DDA (Compliance Type) is mandatory in Annex D — "Required for DHS compliant
+  // licenses" — so it is emitted at F rather than being removed with the Flags
+  // section. DDK/DDL stay optional and are simply never sent by the UI now.
+  if(countrySel.value==='USA') f['DDA'] = 'F';
+  // enhanced vs permit share one control, and only exist in v11
+  const ddoEl = document.getElementById('f_DDO');
+  const e = ddoEl ? ddoEl.value : '';
   if(e==='1') f['DDO']='1';
   if(e==='__ddp') f['DDP']='1';
   return f;
@@ -816,7 +831,6 @@ async function build(){
       auto_under21: document.getElementById('auto_under21').checked,
       columns: +document.getElementById('columns').value,
       security_level: +document.getElementById('ecl').value,
-      specimen: document.getElementById('specimen').checked,
       ztype: document.getElementById('ztype').value,
       zfields: zfields(),
       c128_layout: (document.getElementById('c128layout').value || 'dck'),
@@ -1002,7 +1016,6 @@ async function buildC128(){
     module_width: +document.getElementById('c128mw').value || 0.33,
     module_height: +document.getElementById('c128mh').value || 15,
     write_text: document.getElementById('c128text').checked,
-    specimen: document.getElementById('specimen').checked,
     start_set: (document.getElementById('c128start')||{}).value || 'auto',
   };
   if(C128MODE==='amva'){
@@ -1158,7 +1171,7 @@ function downloadTxt(){
   if(!LAST) return;
   const blob = new Blob([LAST.payload], {type:'text/plain'});
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'aamva-specimen-payload.txt'; a.click();
+  a.href = URL.createObjectURL(blob); a.download = 'aamva-payload.txt'; a.click();
 }
 function showTab(name){
   const btn = document.querySelector('.tabs button[data-tab="'+name+'"]');

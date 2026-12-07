@@ -247,7 +247,15 @@
               </select>
             </div>
           </div>
-          <div class="grid2 fgrid">
+          <div class="grid3 fgrid">
+            <div><label>Organ donor (DDK)</label>
+              <select id="f_DDK">
+                <option value="">absent — not stated</option>
+                <option value="1">1 — organ donor</option>
+              </select>
+              <div class="hint">Absent, or <code>1</code>. A blank box means the card
+                does not say — not that the holder is not a donor.</div>
+            </div>
             <div><label>Hair colour (DAZ)</label>
               <select id="f_DAZ">
                 <option value="BRO">BRO — brown</option>
@@ -293,20 +301,13 @@
         <fieldset>
           <legend>Indicators</legend>
           <div class="grid2 fgrid">
-            <div><label>Organ donor (DDK)</label>
-              <select id="f_DDK">
-                <option value="">absent — not stated</option>
-                <option value="1">1 — organ donor</option>
-              </select>
-              <div class="hint">Annex&nbsp;D: either absent, or <code>1</code>. A blank box means
-                the card does not say — not that the holder is not a donor.</div>
-            </div>
             <div><label>Veteran (DDL)</label>
               <select id="f_DDL">
                 <option value="">absent — not stated</option>
                 <option value="1">1 — veteran</option>
               </select>
-              <div class="hint">Same rule: absent or <code>1</code>. Optional in Annex&nbsp;D.</div>
+              <div class="hint">Annex&nbsp;D: either absent, or <code>1</code>. Absent means the
+                card does not say — not that the holder is not a veteran.</div>
             </div>
           </div>
           <div class="grid3 fgrid" id="v11row">

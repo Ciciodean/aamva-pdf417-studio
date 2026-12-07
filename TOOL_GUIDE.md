@@ -207,12 +207,17 @@ The document itself.
 | **Jurisdiction ver.** | header | Auto-fills per state. Overridable. |
 | Names | DCS, DAC, DAD | Family, given, middle. |
 | Dates | DBB, DBD, DBA | Birth, issue, expiry. |
-| Physical | DBC, DAU, DAY, DAZ, DAW | Sex, height, eyes, hair, weight. |
+| Physical | DBC, DAU, DAY, **DDK**, DAZ, DAW | Sex, height, eyes, **organ donor**, hair, weight. |
 | Address | DAG, DAI, DAJ, DAK | Street, city, state, postal. |
 | Driving privileges | DCA, DCB, DCD | Class, restrictions, endorsements. |
 | v11 only | DDM, DDN, DDO, DDP | CDL, non-domiciled, enhanced, permit. |
-| Indicators | DDA, DDD, **DDK**, **DDL** | REAL ID, limited duration, **organ donor**, veteran. |
+| Indicators | DDA, DDD, **DDL** | REAL ID, limited duration, **veteran**. |
 | Jurisdiction subfile | DCF | The document discriminator. |
+
+**Where organ donor lives:** in the **Physical description** section, alongside sex,
+height, eyes, hair and weight — it is a fact about the cardholder, and it is
+visible near the top of the form rather than buried below the driving
+privileges. Veteran (`DDL`) sits in **Indicators** beside the document flags.
 
 **Auto-calculated:** `DDJ` (under-21 date) when the checkbox is on.
 **Always sent for USA:** `DDA` = `F`, because Annex D marks it mandatory for

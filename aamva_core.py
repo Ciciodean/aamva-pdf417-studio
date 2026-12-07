@@ -677,15 +677,73 @@ def symbol_width_mm(columns: int, x_mm: float) -> float:
     return (((columns + 4) * 17) + 2) * x_mm
 
 
-def render_png(payload: str, columns: int = 10, security_level: int = 5,
+def fit_columns(payload: str, security_level: int = 5) -> int:
+    """Choose the column count that best uses the AAMVA symbol area.
+
+    Nothing here needs a human. D.10 caps the PDF417 at 75.565 mm wide by
+    38.1 mm high; D.5.4.5 fixes the error-correction level. Within that box the
+    only remaining choice is how the payload is laid out — and a card barcode is
+    wide and short by design. So: take the widest symbol that still fits the
+    area, which gives the fewest and shortest rows and keeps X (the module
+    width) as large as possible for scanner tolerance.
+
+    Returns a column count in 2..20. Raises ValueError if the payload cannot be
+    made to fit at any width, so callers can report it rather than clip a card.
+    """
+    from pdf417gen import encode
+
+    # D.10 limits, with the standard's own numbers (mm).
+    MAX_W_MM, MAX_H_MM, X_MM = 75.565, 38.1, 0.25
+    best = None
+    for cols in range(2, 21):
+        if symbol_width_mm(cols, X_MM) > MAX_W_MM:
+            continue
+        try:
+            codes = encode(payload, columns=cols, security_level=security_level)
+        except Exception:  # noqa: BLE001 — too many rows at this width
+            continue
+        rows = len(codes)
+        h_mm = rows * 3 * X_MM
+        if h_mm > MAX_H_MM:
+            continue
+        # Widest first: fewer, shorter rows and a bigger X at print time.
+        if best is None or cols > best:
+            best = cols
+    if best is None:
+        raise ValueError(
+            "This payload does not fit the AAMVA symbol area "
+            f"({MAX_W_MM} × {MAX_H_MM} mm) at any column count. Shorten it.")
+    return best
+
+
+def symbol_area_report(payload: str, columns: int, security_level: int = 5) -> dict:
+    """Describe the chosen symbol against the AAMVA area limits, for the UI."""
+    from pdf417gen import encode
+    try:
+        rows = len(encode(payload, columns=columns, security_level=security_level))
+    except Exception:  # noqa: BLE001
+        rows = 0
+    w = round(symbol_width_mm(columns, 0.25), 1)
+    h = round(rows * 3 * 0.25, 1)
+    return {"columns": columns, "rows": rows, "width_mm": w, "height_mm": h,
+            "limit_width_mm": 75.565, "limit_height_mm": 38.1,
+            "fits": w <= 75.565 and h <= 38.1}
+
+
+def render_png(payload: str, columns: int | None = None, security_level: int = 5,
                scale: int = 4, ratio: int = 3, x_mm: float = 0.25,
                label: str | None = None, transparent: bool = False):
     """Render the payload to a PIL image (SPECIMEN labelling optional).
 
     transparent=True keeps the symbol on a clear alpha background so it can be
     placed on coloured card stock. The symbol itself is black either way.
+
+    columns=None lets fit_columns() pick the layout, which is the normal path;
+    passing an int overrides it for API callers who need a specific shape.
     """
     from pdf417gen import encode, render_image
+    if columns is None:
+        columns = fit_columns(payload, security_level)
     codes = encode(payload, columns=columns, security_level=security_level)
     img = render_image(codes, scale=scale, ratio=ratio, padding=24).convert("RGB")
     if transparent:

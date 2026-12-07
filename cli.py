@@ -337,8 +337,10 @@ def main():
     g.add_argument("--out", default=None, help="PNG output path")
     g.add_argument("--outdir", default=None)
     g.add_argument("--txt", default=None, help="write raw payload to this .txt")
-    g.add_argument("--columns", type=int, default=10)
-    g.add_argument("--ecl", type=int, default=5)
+    g.add_argument("--columns", type=int, default=None,
+                   help="Data columns. Default: chosen to fill the AAMVA symbol area.")
+    g.add_argument("--ecl", type=int, default=5,
+                   help="Error-correction level. AAMVA D.5.4.5 recommends 5 (minimum 3).")
     g.add_argument("--c128-layout", default="dck", dest="c128_layout",
                    help="Code 128 layout for the 1D symbol: dck|daq|dcf|daq_dcf|custom|none (default: dck)")
     g.add_argument("--c128-custom", default=None, dest="c128_custom",
@@ -348,8 +350,10 @@ def main():
     b = sub.add_parser("batch", help="fixtures for every U.S. + Canadian jurisdiction")
     b.add_argument("--outdir", default="fixtures")
     b.add_argument("--versions", nargs="+", default=["10"])
-    b.add_argument("--columns", type=int, default=10)
-    b.add_argument("--ecl", type=int, default=5)
+    b.add_argument("--columns", type=int, default=None,
+                   help="Data columns. Default: chosen to fill the AAMVA symbol area.")
+    b.add_argument("--ecl", type=int, default=5,
+                   help="Error-correction level. AAMVA D.5.4.5 recommends 5 (minimum 3).")
     b.set_defaults(func=cmd_batch)
 
     c = sub.add_parser("code128", help="render a Code 128 symbol (ISO/IEC 15417)")

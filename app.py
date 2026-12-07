@@ -24,7 +24,7 @@ app = Flask(__name__)
 
 # Bumped whenever the UI changes shape, so a stale browser cache is obvious
 # on screen rather than a silent "it's still there" report.
-BUILD_STAMP = "2026-12-07q"
+BUILD_STAMP = "2026-12-07r"
 
 
 @app.after_request
@@ -161,8 +161,20 @@ def build():
     payload = res["payload"]
 
     # ---- render + verify ------------------------------------------------
-    columns = max(2, min(20, int(d.get("columns") or 10)))
-    ecl = max(0, min(8, int(d.get("security_level", 5))))
+    # Neither of these is a user decision. D.5.4.5 fixes error correction at a
+    # minimum of 3 and recommends 5 — 5 is what goes on a card. D.10 fixes the
+    # symbol area at 75.565 x 38.1 mm, and fit_columns() lays the payload out to
+    # fill it. Both remain overridable through the API for other uses.
+    ecl = max(3, min(8, int(d.get("security_level", 5))))
+    try:
+        auto_cols = core.fit_columns(payload, ecl)
+    except ValueError as e:
+        return jsonify({"ok": False, "errors": [str(e)],
+                        "warnings": res["warnings"]}), 400
+    if d.get("columns") in (None, ""):
+        columns = auto_cols
+    else:
+        columns = max(2, min(20, int(d.get("columns") or auto_cols)))
     scale = max(2, min(10, int(d.get("scale") or 4)))
     specimen = bool(d.get("specimen", False))   # default OFF: clean symbol
     label = "SPECIMEN — NOT A CREDENTIAL" if specimen else None
@@ -248,9 +260,11 @@ def build():
         "code128": c128_block,
         "card_back_png": card_back_png,
         "estimate": {
-            "columns": columns, "rows_hint": "computed by encoder",
+            "columns": columns, "auto_columns": auto_cols,
+            "rows_hint": "computed by encoder",
             "width_mm_at_x025": est_width_mm,
             "ecl": ecl,
+            "area": core.symbol_area_report(payload, columns, ecl),
         },
     })
 

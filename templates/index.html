@@ -175,7 +175,7 @@
             </select>
           </div>
         </div>
-        <div class="grid3 fgrid">
+        <div class="grid2 fgrid">
           <div>
             <label>Jurisdiction ver.
               <span class="hint" style="display:inline;font-weight:400" title="Fixed 2-byte header field, 00–99. Each jurisdiction numbers its own revisions: new local data fields, image compression, digital signatures, truncation conventions. AAMVA publishes no register, so this tool derives it and shows its basis.">?</span>
@@ -187,8 +187,6 @@
               <span class="jverauto" id="jverauto">Auto</span>
             </div>
           </div>
-          <div><label>Columns</label><input id="columns" type="number" value="10" min="2" max="20"></div>
-          <div><label>Error corr.</label><input id="ecl" type="number" value="5" min="0" max="8"></div>
         </div>
         <p class="hint jvernote" id="jvernote" style="margin:8px 0 0"></p>
         <p class="hint" style="margin:6px 0 0">
@@ -930,8 +928,9 @@ async function build(){
       jurisdiction_version: document.getElementById('jver').value || '00',
       fields: collect(),
       auto_under21: document.getElementById('auto_under21').checked,
-      columns: +document.getElementById('columns').value,
-      security_level: +document.getElementById('ecl').value,
+      // columns/security_level are omitted on purpose: the server lays the
+      // symbol out to fill the AAMVA area (D.10) and pins error correction
+      // at the recommended 5 (D.5.4.5). Nothing here needs a human choice.
       ztype: '',
       zfields: {},
       bg_pdf417: BGMODE.pdf417,
@@ -969,9 +968,16 @@ function render(d){
     : `<span class="pill info">decoded text differs in whitespace</span>`);
   pills.push(`<span class="pill info">${esc(d.iso)} · ${esc(d.country)}</span>`);
   pills.push(`<span class="pill info">AAMVA v${esc(d.header.version)} · ${d.header.subfiles.length} subfile(s)</span>`);
+  const a = d.estimate.area || {};
+  const fitLine = a.rows
+    ? `${d.estimate.columns} data columns · ${a.rows} rows · ${a.width_mm} × ${a.height_mm} mm at X = 0.25 mm
+       <span class="pill ok" style="margin-left:4px">fits ${a.limit_width_mm} × ${a.limit_height_mm} mm card area</span>`
+    : `${d.estimate.columns} data columns`;
   document.getElementById('stats').innerHTML =
     pills.join('') +
-    `<div style="flex-basis:100%">${d.bytes} bytes · ${d.estimate.columns} data columns · ECC level ${d.estimate.ecl} · ≈${d.estimate.width_mm_at_x025} mm wide at X = 0.25 mm</div>`;
+    `<div style="flex-basis:100%">${d.bytes} bytes · ${fitLine} · ECC level ${d.estimate.ecl} (AAMVA recommends 5)
+       <span class="hint" style="display:block;margin-top:2px">Layout and error correction are set automatically —
+       nothing to tune. Scan-ready as generated.</span></div>`;
 
   // warnings
   const w = document.getElementById('warns');

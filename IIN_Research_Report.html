@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAMVA Issuer Identification Numbers (IIN) — Jurisdiction Reference</title>
+<style>
+  :root {
+    --ink:#14202b; --muted:#5b6b7a; --line:#dde5ec; --bg:#f6f8fa;
+    --blue:#0b4f8a; --blue-lt:#e8f1f9; --amber:#8a4b00; --amber-lt:#fdf3e3;
+    --green:#2f6b2f; --green-lt:#eaf4ea; --red:#9c2f2f; --red-lt:#fbeaea;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; padding:0 0 60px; background:var(--bg); color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
+  header {
+    background:linear-gradient(135deg,#0b3d6b,#0b4f8a 60%,#12639f);
+    color:#fff; padding:44px 0 38px; margin-bottom:34px;
+  }
+  header .wrap { padding:0 24px; }
+  header .kicker {
+    font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+    opacity:.72; margin-bottom:10px;
+  }
+  header h1 { margin:0 0 12px; font-size:34px; line-height:1.18; font-weight:750; }
+  header p { margin:0; font-size:16.5px; opacity:.9; max-width:760px; }
+  h2 {
+    font-size:23px; margin:44px 0 14px; padding-bottom:9px;
+    border-bottom:2px solid var(--line); font-weight:700;
+  }
+  h2 .num {
+    display:inline-block; min-width:30px; color:var(--blue);
+    font-variant-numeric:tabular-nums;
+  }
+  h3 { font-size:17px; margin:26px 0 8px; font-weight:700; }
+  p { margin:0 0 13px; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13.5px; }
+  table {
+    width:100%; border-collapse:collapse; margin:14px 0 22px;
+    background:#fff; font-size:14.5px; box-shadow:0 1px 2px rgba(16,32,48,.06);
+    border-radius:8px; overflow:hidden;
+  }
+  th {
+    background:#eef3f8; text-align:left; padding:10px 13px;
+    font-size:11.5px; letter-spacing:.07em; text-transform:uppercase;
+    color:#43586c; border-bottom:1px solid var(--line); font-weight:700;
+  }
+  td { padding:8px 13px; border-bottom:1px solid #eef2f6; vertical-align:top; }
+  tr:last-child td { border-bottom:none; }
+  td.c, th.c { text-align:center; }
+  td.iin code { font-weight:700; color:var(--blue); font-size:14px; }
+  tbody tr:hover { background:#fafcfe; }
+  .card {
+    background:#fff; border:1px solid var(--line); border-radius:10px;
+    padding:20px 22px; margin:18px 0;
+  }
+  .notice {
+    border-left:4px solid var(--blue); background:var(--blue-lt);
+    padding:15px 18px; border-radius:0 8px 8px 0; margin:18px 0;
+  }
+  .warn { border-left-color:var(--amber); background:var(--amber-lt); }
+  .good { border-left-color:var(--green); background:var(--green-lt); }
+  .bad  { border-left-color:var(--red); background:var(--red-lt); }
+  .notice p:last-child { margin-bottom:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:16px 0; }
+  .fact {
+    background:#fff; border:1px solid var(--line); border-radius:8px; padding:13px 15px;
+  }
+  .fact .k {
+    font-size:10.5px; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--muted); font-weight:700; margin-bottom:4px;
+  }
+  .fact .v { font-size:15px; font-weight:600; }
+  .hdr-demo {
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    background:#101820; color:#dfe7ee; padding:18px 20px; border-radius:8px;
+    overflow-x:auto; font-size:13.5px; line-height:1.9; white-space:pre; margin:14px 0;
+  }
+  .hdr-demo .at { color:#7fd1ff; font-weight:700; }
+  .hdr-demo .iin { color:#ffd479; font-weight:700; }
+  .hdr-demo .ver { color:#9fe89f; }
+  .hdr-demo .cm { color:#6b7f92; }
+  .legend { font-size:13px; color:var(--muted); margin:-8px 0 20px; }
+  .bar {
+    display:inline-block; height:9px; border-radius:2px; vertical-align:middle;
+  }
+  footer {
+    margin-top:52px; padding-top:20px; border-top:1px solid var(--line);
+    font-size:13.5px; color:var(--muted);
+  }
+  a { color:var(--blue); }
+  .tag {
+    display:inline-block; font-size:11px; font-weight:700; padding:2px 7px;
+    border-radius:4px; letter-spacing:.04em; vertical-align:middle;
+  }
+  .tag.us { background:#e8f1f9; color:#0b4f8a; }
+  .tag.ca { background:#fdf3e3; color:#8a4b00; }
+  .tag.mx { background:#eaf4ea; color:#2f6b2f; }
+  @media print {
+    body { background:#fff; }
+    header { background:#0b4f8a !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    h2 { page-break-after:avoid; }
+    table { page-break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">AAMVA DL/ID Card Design Standard &middot; Annex D</div>
+    <h1>Issuer Identification Numbers by Jurisdiction</h1>
+    <p>
+      Every AAMVA-compliant driver licence and ID card encodes a six-digit
+      Issuer Identification Number in the header of its PDF417 barcode. This is
+      the complete register — 72 jurisdictions across the United States,
+      Canada and Mexico — with the rules, the edge cases and the verification.
+    </p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<h2><span class="num">1</span>What an IIN actually is</h2>
+
+<p>
+  An <strong>Issuer Identification Number</strong> is a six-digit code assigned by
+  AAMVA to a jurisdiction's issuing authority. It is not a state code, a postal
+  abbreviation or a FIPS number — it is an ISO-issued identifier that answers one
+  question: <em>which authority printed this card?</em>
+</p>
+
+<p>
+  AAMVA has assigned these since a 1993 memorandum established the application
+  procedure through ISO. Holding an IIN is a precondition for compliance with the
+  Card Design Standard: a jurisdiction without one cannot fully comply.
+</p>
+
+<div class="grid">
+  <div class="fact"><div class="k">Length</div><div class="v">6 digits, zero-padded</div></div>
+  <div class="fact"><div class="k">Position in payload</div><div class="v">Bytes 10&ndash;15</div></div>
+  <div class="fact"><div class="k">Total assigned</div><div class="v">72 jurisdictions</div></div>
+  <div class="fact"><div class="k">Authority</div><div class="v">AAMVA / ISO</div></div>
+</div>
+
+<h3>Where it sits in the header</h3>
+
+<p>
+  The header is 21 characters. The IIN occupies the six characters immediately
+  after the literal file type <code>ANSI </code> — note the trailing space, which
+  makes that field five characters.
+</p>
+
+<div class="hdr-demo"><span class="at">@</span> LF RS CR ANSI <span class="iin">636000</span><span class="ver">11</span>00 02
+<span class="cm">│  │  │  │  │      │      │  │  └─ number of subfiles
+│  │  │  │  │      │      │  └──── jurisdiction version
+│  │  │  │  │      │      └─────── AAMVA version (09 / 10 / 11)
+│  │  │  │  │      └────────────── IIN  ← identifies the issuer
+│  │  │  │  └───────────────────── "ANSI " (5 chars, trailing space)
+│  │  │  └──────────────────────── segment terminator (CR)
+│  │  └─────────────────────────── record separator (RS)
+│  └────────────────────────────── data element separator (LF)
+└───────────────────────────────── compliance indicator</span></div>
+
+<p class="legend">
+  The example above is a Virginia DL: IIN <code>636000</code>, AAMVA version 11,
+  jurisdiction version 00, two subfiles.
+</p>
+
+<h2><span class="num">2</span>The two numeric blocks</h2>
+
+<p>
+  The assignment is not random. Two contiguous blocks cover almost everything,
+  and which block a jurisdiction falls into tells you roughly how early it joined.
+</p>
+
+<table>
+  <thead><tr><th>Block</th><th class="c">Range</th><th class="c">Count</th><th>Members</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>6044xx</code></td><td class="c">604426&ndash;604434</td><td class="c">9</td>
+      <td>Prince Edward Island, American Samoa, Quebec, Yukon, Northern Mariana
+          Islands, Puerto Rico, Alberta, Nunavut, Northwest Territories</td>
+    </tr>
+    <tr>
+      <td><code>6360xx</code></td><td class="c">636000&ndash;636062</td><td class="c">63</td>
+      <td>The 50 US states, DC, three US territories, nine Canadian provinces,
+          two Mexican states and the US State Department</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="notice">
+  <p>
+    <strong>There is no arithmetic relationship between a state's name and its
+    IIN.</strong> The <code>6360xx</code> block is not alphabetical by state name,
+    and it is not sorted by statehood. Virginia is <code>636000</code> — the very
+    first number — while Wyoming is <code>636060</code>. Delaware, the first state
+    to ratify the Constitution, carries <code>636011</code>. Never derive an IIN
+    from anything; look it up.
+  </p>
+</div>
+
+<h2><span class="num">3</span>Complete register</h2>
+
+<h3>United States <span class="tag us">57</span></h3>
+<p style="font-size:14.5px;color:var(--muted)">
+  50 states, the District of Columbia, five territories and the State Department.
+</p>
+
+<table>
+  <thead><tr><th>IIN</th><th>Jurisdiction</th><th class="c">DAJ</th><th class="c">Block</th></tr></thead>
+  <tbody>
+      <tr>
+        <td class="iin"><code>636033</code></td>
+        <td>Alabama</td>
+        <td class="c">AL</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636059</code></td>
+        <td>Alaska</td>
+        <td class="c">AK</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>604427</code></td>
+        <td>American Samoa</td>
+        <td class="c">AS</td>
+        <td class="c">6044xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636026</code></td>
+        <td>Arizona</td>
+        <td class="c">AZ</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636021</code></td>
+        <td>Arkansas</td>
+        <td class="c">AR</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636014</code></td>
+        <td>California</td>
+        <td class="c">CA</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636020</code></td>
+        <td>Colorado</td>
+        <td class="c">CO</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636006</code></td>
+        <td>Connecticut</td>
+        <td class="c">CT</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636011</code></td>
+        <td>Delaware</td>
+        <td class="c">DE</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636043</code></td>
+        <td>District of Columbia</td>
+        <td class="c">DC</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636010</code></td>
+        <td>Florida</td>
+        <td class="c">FL</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636055</code></td>
+        <td>Georgia</td>
+        <td class="c">GA</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636019</code></td>
+        <td>Guam</td>
+        <td class="c">GU</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636047</code></td>
+        <td>Hawaii</td>
+        <td class="c">HI</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636050</code></td>
+        <td>Idaho</td>
+        <td class="c">ID</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636035</code></td>
+        <td>Illinois</td>
+        <td class="c">IL</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636037</code></td>
+        <td>Indiana</td>
+        <td class="c">IN</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636018</code></td>
+        <td>Iowa</td>
+        <td class="c">IA</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636022</code></td>
+        <td>Kansas</td>
+        <td class="c">KS</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636046</code></td>
+        <td>Kentucky</td>
+        <td class="c">KY</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636007</code></td>
+        <td>Louisiana</td>
+        <td class="c">LA</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636041</code></td>
+        <td>Maine</td>
+        <td class="c">ME</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636003</code></td>
+        <td>Maryland</td>
+        <td class="c">MD</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636002</code></td>
+        <td>Massachusetts</td>
+        <td class="c">MA</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636032</code></td>
+        <td>Michigan</td>
+        <td class="c">MI</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636038</code></td>
+        <td>Minnesota</td>
+        <td class="c">MN</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636051</code></td>
+        <td>Mississippi</td>
+        <td class="c">MS</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636030</code></td>
+        <td>Missouri</td>
+        <td class="c">MO</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636008</code></td>
+        <td>Montana</td>
+        <td class="c">MT</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636054</code></td>
+        <td>Nebraska</td>
+        <td class="c">NE</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636049</code></td>
+        <td>Nevada</td>
+        <td class="c">NV</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636039</code></td>
+        <td>New Hampshire</td>
+        <td class="c">NH</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636036</code></td>
+        <td>New Jersey</td>
+        <td class="c">NJ</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636009</code></td>
+        <td>New Mexico</td>
+        <td class="c">NM</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636001</code></td>
+        <td>New York</td>
+        <td class="c">NY</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636004</code></td>
+        <td>North Carolina</td>
+        <td class="c">NC</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636034</code></td>
+        <td>North Dakota</td>
+        <td class="c">ND</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>604430</code></td>
+        <td>Northern Mariana Islands</td>
+        <td class="c">MP</td>
+        <td class="c">6044xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636023</code></td>
+        <td>Ohio</td>
+        <td class="c">OH</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636058</code></td>
+        <td>Oklahoma</td>
+        <td class="c">OK</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636029</code></td>
+        <td>Oregon</td>
+        <td class="c">OR</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636025</code></td>
+        <td>Pennsylvania</td>
+        <td class="c">PA</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>604431</code></td>
+        <td>Puerto Rico</td>
+        <td class="c">PR</td>
+        <td class="c">6044xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636052</code></td>
+        <td>Rhode Island</td>
+        <td class="c">RI</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636005</code></td>
+        <td>South Carolina</td>
+        <td class="c">SC</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636042</code></td>
+        <td>South Dakota</td>
+        <td class="c">SD</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636027</code></td>
+        <td>State Dept. (Diplomatic)</td>
+        <td class="c">—</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636053</code></td>
+        <td>Tennessee</td>
+        <td class="c">TN</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636015</code></td>
+        <td>Texas</td>
+        <td class="c">TX</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636062</code></td>
+        <td>U.S. Virgin Islands</td>
+        <td class="c">VI</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636040</code></td>
+        <td>Utah</td>
+        <td class="c">UT</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636024</code></td>
+        <td>Vermont</td>
+        <td class="c">VT</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636000</code></td>
+        <td>Virginia</td>
+        <td class="c">VA</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636045</code></td>
+        <td>Washington</td>
+        <td class="c">WA</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636061</code></td>
+        <td>West Virginia</td>
+        <td class="c">WV</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636031</code></td>
+        <td>Wisconsin</td>
+        <td class="c">WI</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636060</code></td>
+        <td>Wyoming</td>
+        <td class="c">WY</td>
+        <td class="c">6360xx</td>
+      </tr>
+  </tbody>
+</table>
+
+<h3>Canada <span class="tag ca">13</span></h3>
+<p style="font-size:14.5px;color:var(--muted)">
+  Ten provinces and three territories.
+</p>
+
+<table>
+  <thead><tr><th>IIN</th><th>Jurisdiction</th><th class="c">DAJ</th><th class="c">Block</th></tr></thead>
+  <tbody>
+      <tr>
+        <td class="iin"><code>604432</code></td>
+        <td>Alberta</td>
+        <td class="c">AB</td>
+        <td class="c">6044xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636028</code></td>
+        <td>British Columbia</td>
+        <td class="c">BC</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636048</code></td>
+        <td>Manitoba</td>
+        <td class="c">MB</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636017</code></td>
+        <td>New Brunswick</td>
+        <td class="c">NB</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636016</code></td>
+        <td>Newfoundland and Labrador</td>
+        <td class="c">NF</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>604434</code></td>
+        <td>Northwest Territories</td>
+        <td class="c">NT</td>
+        <td class="c">6044xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636013</code></td>
+        <td>Nova Scotia</td>
+        <td class="c">NS</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>604433</code></td>
+        <td>Nunavut</td>
+        <td class="c">NU</td>
+        <td class="c">6044xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636012</code></td>
+        <td>Ontario</td>
+        <td class="c">ON</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>604426</code></td>
+        <td>Prince Edward Island</td>
+        <td class="c">PE</td>
+        <td class="c">6044xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>604428</code></td>
+        <td>Quebec</td>
+        <td class="c">QC</td>
+        <td class="c">6044xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636044</code></td>
+        <td>Saskatchewan</td>
+        <td class="c">SK</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>604429</code></td>
+        <td>Yukon</td>
+        <td class="c">YT</td>
+        <td class="c">6044xx</td>
+      </tr>
+  </tbody>
+</table>
+
+<h3>Mexico <span class="tag mx">2</span></h3>
+<p style="font-size:14.5px;color:var(--muted)">
+  AAMVA has extended the register to two Mexican states. These are the newest
+  additions and are the least exercised in the wild.
+</p>
+
+<table>
+  <thead><tr><th>IIN</th><th>Jurisdiction</th><th class="c">DAJ</th><th class="c">Block</th></tr></thead>
+  <tbody>
+      <tr>
+        <td class="iin"><code>636056</code></td>
+        <td>Coahuila</td>
+        <td class="c">CU</td>
+        <td class="c">6360xx</td>
+      </tr>
+      <tr>
+        <td class="iin"><code>636057</code></td>
+        <td>Hidalgo</td>
+        <td class="c">HL</td>
+        <td class="c">6360xx</td>
+      </tr>
+  </tbody>
+</table>
+
+<h2><span class="num">4</span>The three edge cases that break naive code</h2>
+
+<div class="card">
+  <h3 style="margin-top:0">Newfoundland: registered <code>NF</code>, postal code <code>NL</code></h3>
+  <p>
+    The province renamed itself <em>Newfoundland and Labrador</em> in 2001, and its
+    postal abbreviation became <code>NL</code>. But AAMVA's register still lists the
+    abbreviation as <code>NF</code> against IIN <code>636016</code>. A tool that
+    derives DAJ from the modern postal code writes <code>NL</code> and produces a
+    card that does not match the register. AAMVA's own published register says NF;
+    the internal key here is <code>NL</code> but the encoded value is <code>NF</code>.
+  </p>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">Colorado is <code>GM</code> in one AAMVA table</h3>
+  <p>
+    AAMVA's own IIN page has listed Colorado as <code>GM</code> — almost certainly a
+    typo for <code>CO</code>, and inconsistent with its other renders. Real Colorado
+    cards carry <code>CO</code> in DAJ. This is a reminder that the published table
+    is hand-maintained and should be checked against a real card before you rely on
+    an unusual value.
+  </p>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">The State Department has an IIN and no state code</h3>
+  <p>
+    IIN <code>636027</code> belongs to the US State Department for diplomatic
+    credentials. It carries no two-letter jurisdiction abbreviation, so any code
+    that assumes DAJ is always a two-letter uppercase string — <code>DAJ[:2]</code>,
+    <code>len(DAJ)==2</code>, a <code>NOT NULL</code> column — will break or
+    silently mangle it. Treat DAJ as optional.
+  </p>
+</div>
+
+<h2><span class="num">5</span>Reading an IIN back to a jurisdiction</h2>
+
+<p>
+  The lookup is a plain dictionary — there is no algorithm. Given a decoded
+  payload, the first six digits after <code>ANSI </code> are the key. The workflow:
+</p>
+
+<table>
+  <thead><tr><th class="c">Step</th><th>Action</th><th>Failure mode if skipped</th></tr></thead>
+  <tbody>
+    <tr><td class="c">1</td><td>Confirm the payload starts with <code>@</code> and contains <code>ANSI </code></td><td>Parsing arbitrary text as a credential</td></tr>
+    <tr><td class="c">2</td><td>Slice bytes 9&ndash;15 and check all six are digits</td><td>Off-by-one from the trailing space in <code>ANSI </code></td></tr>
+    <tr><td class="c">3</td><td>Look the IIN up in the register</td><td>Silently treating an unknown issuer as valid</td></tr>
+    <tr><td class="c">4</td><td>Cross-check the IIN against the state printed in DAJ</td><td>Missing a straightforward tampering signal</td></tr>
+    <tr><td class="c">5</td><td>Use the IIN to pick date order and local rules</td><td>Reading a Canadian <code>20060606</code> as month 20</td></tr>
+  </tbody>
+</table>
+
+<div class="notice warn">
+  <p>
+    <strong>An IIN match proves almost nothing on its own.</strong> The barcode is
+    unencrypted plaintext with no signature over the data in most jurisdictions.
+    A valid IIN means the payload claims to come from that jurisdiction — not that
+    it did. The genuinely useful signal is a <em>mismatch</em>: an IIN that does not
+    correspond to the jurisdiction elsewhere on the card is strong evidence the
+    barcode was assembled by hand.
+  </p>
+</div>
+
+<h2><span class="num">6</span>Verification</h2>
+
+<p>
+  The register above was checked two ways: transcribed against AAMVA's published
+  IIN list, then exercised end-to-end — each jurisdiction's payload built,
+  encoded, decoded and re-parsed, asserting that the IIN survives the round trip
+  and that DAJ matches the register.
+</p>
+
+<table>
+  <thead><tr><th>Check</th><th class="c">Result</th></tr></thead>
+  <tbody>
+    <tr><td>Entries in AAMVA register</td><td class="c">72</td></tr>
+    <tr><td>Entries implemented</td><td class="c">72</td></tr>
+    <tr><td>IIN values matching the register</td><td class="c">72 / 72</td></tr>
+    <tr><td>Build &rarr; encode &rarr; decode &rarr; parse, IIN preserved</td><td class="c">72 / 72</td></tr>
+    <tr><td>DAJ matching the register (incl. NF)</td><td class="c">72 / 72</td></tr>
+    <tr><td>Duplicate IINs</td><td class="c">0</td></tr>
+    <tr><td>Duplicate jurisdiction names</td><td class="c">0</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">7</span>Sources</h2>
+
+<ul style="font-size:14.5px;line-height:1.9">
+  <li>
+    AAMVA, <a href="https://www.aamva.org/identity/issuer-identification-numbers-(iin)">Issuer Identification Numbers (IIN)</a>
+    — the authoritative register, containing all 72 entries including the two Mexican states.
+  </li>
+  <li>
+    AAMVA, <a href="https://www.aamva.org/getmedia/81af105d-8b1b-45e1-aa46-f1800a259ed1/AAMVADLIDCardDesignStandard2025.pdf">DL/ID Card Design Standard, 2025</a>
+    — Annex D, header layout and IIN placement.
+  </li>
+  <li>
+    AAMVA, <a href="https://www.aamva.org/IIN-and-RID/">ISO Issuer Identification Numbers &amp; RID</a>
+    — the 1993 memorandum establishing the assignment procedure.
+  </li>
+  <li>
+    AAMVA 2026 DL/ID Card Design Standard — the current edition, whose Annex D the IIN page now cites.
+  </li>
+</ul>
+
+<footer>
+  <p>
+    Compiled from AAMVA's published register and the DL/ID Card Design Standard.
+    Every entry in this document is exercised by <code>aamva_core.py</code> in the
+    AAMVA PDF417 Studio tool. Machine-readable copy:
+    <code>aamva_iin_reference.csv</code>.
+  </p>
+  <p style="margin-bottom:0">
+    An IIN identifies an issuing authority. It does not authenticate a document.
+  </p>
+</footer>
+
+</div>
+</body>
+</html>

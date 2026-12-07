@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code 128 — Technical Research (ISO/IEC 15417)</title>
+<style>
+  :root{
+    --ink:#16222e; --muted:#5a6b7b; --line:#dfe6ec; --accent:#0b5cad;
+    --accent-soft:#eaf2fb; --navy:#0f2a43; --warn:#8a4b00; --warn-bg:#fdf4e7;
+    --ok-bg:#eef7ee; --code-bg:#f4f6f8; --red:#9c2f2f;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:#fff;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.65;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 28px 90px}
+  header.hero{background:var(--navy);color:#fff;padding:56px 28px 46px}
+  header.hero .inner{max-width:980px;margin:0 auto}
+  .kicker{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:#9dc2e8;border:1px solid rgba(157,194,232,.45);padding:4px 10px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:40px;line-height:1.15;margin:0 0 14px;font-weight:750;letter-spacing:-.01em}
+  .sub{font-size:18px;color:#c9d9e8;max-width:780px;margin:0 0 22px}
+  .meta{font-size:13.5px;color:#8fb0cd}
+  .meta strong{color:#d7e5f2;font-weight:600}
+  h2{font-size:27px;margin:56px 0 6px;font-weight:720;letter-spacing:-.01em;color:var(--navy);
+    padding-top:14px;border-top:3px solid var(--navy)}
+  h2 .num{color:var(--accent);font-variant-numeric:tabular-nums}
+  h3{font-size:19.5px;margin:34px 0 8px;color:var(--navy)}
+  h4{font-size:16px;margin:24px 0 6px}
+  p{margin:10px 0}
+  ul,ol{margin:10px 0;padding-left:24px}
+  li{margin:5px 0}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(11,92,173,.3)}
+  .lead{font-size:17.5px;color:#33475a}
+  table{width:100%;border-collapse:collapse;margin:16px 0 6px;font-size:14px;line-height:1.45}
+  th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px;font-weight:600;
+    font-size:13px;letter-spacing:.02em;vertical-align:bottom}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:nth-child(even) td{background:#f7f9fb}
+  .tnote{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+    background:var(--code-bg);padding:1px 5px;border-radius:4px}
+  pre{background:var(--code-bg);border:1px solid var(--line);border-left:4px solid var(--accent);
+    border-radius:6px;padding:16px 18px;overflow-x:auto;font-size:13px;line-height:1.55;margin:16px 0}
+  pre code{background:none;padding:0}
+  .callout{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--accent-soft);
+    border-radius:6px;padding:14px 18px;margin:18px 0;font-size:15px}
+  .callout.warn{border-left-color:#c47a12;background:var(--warn-bg)}
+  .callout.ok{border-left-color:#3b7a3b;background:var(--ok-bg)}
+  .callout .lbl{display:block;font-size:11.5px;font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  .callout.warn .lbl{color:var(--warn)}
+  .callout.ok .lbl{color:#2f6b2f}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+  @media (max-width:760px){.grid{grid-template-columns:1fr} h1{font-size:30px} h2{font-size:22px}}
+  .fact{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:#fbfcfd}
+  .fact .k{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .fact .v{font-size:15px;margin-top:4px}
+  .toc{border:1px solid var(--line);border-radius:8px;background:#fbfcfd;padding:20px 26px 14px;margin:30px 0 10px}
+  .toc h2{border:none;margin:0 0 10px;padding:0;font-size:15px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted)}
+  .toc ol{columns:2;column-gap:36px;margin:0;padding-left:20px;font-size:14.5px}
+  @media (max-width:760px){.toc ol{columns:1}}
+  .small{font-size:13px;color:var(--muted)}
+  footer{margin-top:70px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .ascii{background:#0f2a43;color:#dcebf8;border:none;border-radius:6px;padding:16px 18px;
+    font-size:12.5px;line-height:1.6;overflow-x:auto}
+  .ascii code{color:#dcebf8;background:none}
+  .hl{color:#ffd479}.hl2{color:#7fd4a0}.hl3{color:#8fc4ff}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;padding:1px 7px;
+    border-radius:4px;text-transform:uppercase;vertical-align:1px}
+  .tag.a{background:#e3edf9;color:#0b4f8f}
+  .tag.b{background:#e7f4e7;color:#2f6b2f}
+  .tag.c{background:#f3e9f9;color:#6a3399}
+  .tag.x{background:#fdeeee;color:#9c2f2f}
+  @media print{
+    header.hero{background:#fff;color:var(--ink);border-bottom:3px solid var(--navy)}
+    .sub{color:var(--muted)} .kicker{color:var(--accent);border-color:var(--accent)}
+    .meta,.meta strong{color:var(--muted)}
+    pre,.ascii{white-space:pre-wrap}
+    h2{page-break-after:avoid} tr{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="inner">
+    <span class="kicker">Research Report &middot; Barcode Symbology</span>
+    <h1>Code 128 — What It Entails</h1>
+    <p class="sub">The full technical anatomy of ISO/IEC 15417: symbol structure, code sets, the modulo-103 check character, function characters, physical specifications, GS1-128 — and why it appears beside PDF417 on identity cards.</p>
+    <p class="meta">
+      Compiled <strong>7 December 2026</strong> &nbsp;·&nbsp;
+      Primary standard: <strong>ISO/IEC 15417:2007</strong> &nbsp;·&nbsp;
+      Cross-checked against AIM USS Code 128, GS1 General Specifications, ISO/IEC 15416
+    </p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#s1">Executive summary</a></li>
+    <li><a href="#s2">Symbol structure</a></li>
+    <li><a href="#s3">The three code sets</a></li>
+    <li><a href="#s4">Special values and code switching</a></li>
+    <li><a href="#s5">The check character</a></li>
+    <li><a href="#s6">Function characters</a></li>
+    <li><a href="#s7">GS1-128</a></li>
+    <li><a href="#s8">Physical and print specs</a></li>
+    <li><a href="#s9">Capacity and density</a></li>
+    <li><a href="#s10">Code 128 vs PDF417</a></li>
+    <li><a href="#s11">On ID cards</a></li>
+    <li><a href="#s12">Implementation notes</a></li>
+    <li><a href="#s13">Glossary &amp; sources</a></li>
+  </ol>
+</nav>
+
+<!-- ================================================================ -->
+<h2 id="s1"><span class="num">1.</span> Executive summary</h2>
+
+<p class="lead">Code 128 is a variable-length, high-density <strong>linear (1D)</strong> symbology defined by <strong>ISO/IEC 15417</strong>. It encodes the full ASCII range, plus Latin-1 by extension, into a sequence of 11-module characters — three bars and three spaces each. It is the densest general-purpose 1D symbology in common use, and the basis of the GS1-128 supply-chain standard.</p>
+
+<div class="grid">
+  <div class="fact"><div class="k">Standard</div><div class="v"><strong>ISO/IEC 15417:2007</strong>; AIM Uniform Symbology Specification (USS) Code 128</div></div>
+  <div class="fact"><div class="k">Type</div><div class="v">Continuous, variable-length, 1D linear; bidirectionally decodable</div></div>
+  <div class="fact"><div class="k">Character set</div><div class="v">All 128 ASCII values across three code sets; bytes 128–255 via FNC4 (Latin-1)</div></div>
+  <div class="fact"><div class="k">Symbol inventory</div><div class="v">108 symbols: 103 data values, 3 starts, stop + reverse-stop</div></div>
+  <div class="fact"><div class="k">Density</div><div class="v">11 modules per character; <strong>5.5 modules per numeric digit</strong> in Set C</div></div>
+  <div class="fact"><div class="k">Error detection</div><div class="v">Character self-checking (even/odd parity) + <strong>mandatory mod-103 check character</strong>. <em>No</em> error correction</div></div>
+</div>
+
+<p><strong>Key findings:</strong></p>
+<ul>
+  <li><strong>It is not "128 symbols."</strong> Despite the name, there are 103 data values; the illusion of 128 comes from three code sets (A, B, C) that remap those values, plus shift and switch characters.</li>
+  <li><strong>Two independent integrity mechanisms.</strong> Every character is self-checking by module parity (bars always even, spaces always odd), and one modulo-103 check character covers the whole symbol. Neither can <em>repair</em> damage — only detect it.</li>
+  <li><strong>Code Set C is the density trick.</strong> It packs two digits into one symbol character, halving numeric length — but costs one character to enter, so it only pays off for runs of four or more digits.</li>
+  <li><strong>The check character is invisible.</strong> It is never printed in the human-readable line and never transmitted by a scanner. Getting it wrong is the single most common reason a hand-built Code 128 won't scan.</li>
+  <li><strong>FNC characters are where the danger is.</strong> FNC1 makes a symbol GS1-128. FNC3 tells a scanner to enter programming mode — it is a genuine attack surface and should never appear in an ID-card context.</li>
+  <li><strong>On identity cards, Code 128 is a support symbol.</strong> AAMVA's Annex D mandates PDF417 and says nothing about 1D. Where a Code 128 appears it is jurisdiction-defined and typically carries only an inventory control number.</li>
+</ul>
+
+<!-- ================================================================ -->
+<h2 id="s2"><span class="num">2.</span> Symbol structure</h2>
+
+<p>Every Code 128 symbol is built from the same sequence, per ISO/IEC 15417 §4.2:</p>
+
+<div class="ascii"><code><span class="hl">quiet zone</span> → <span class="hl3">START</span> → data / special characters → <span class="hl2">CHECK</span> → <span class="hl">STOP</span> → <span class="hl">quiet zone</span>
+<span class="small">≥10X</span>          <span class="small">11 modules</span>   <span class="small">11 modules each (variable count)</span>   <span class="small">11</span>    <span class="small">13 modules</span>   <span class="small">≥10X</span></code></div>
+
+<h3>2.1 The symbol character</h3>
+<table>
+  <tr><th style="width:30%">Property</th><th>Rule</th></tr>
+  <tr><td>Elements per character</td><td>6 — three bars and three spaces, alternating, starting with a bar</td></tr>
+  <tr><td>Module width</td><td>Each element is 1, 2, 3 or 4 modules wide</td></tr>
+  <tr><td>Total width</td><td><strong>11 modules</strong> per symbol character</td></tr>
+  <tr><td>Parity rule</td><td>Bar modules always sum to an <strong>even</strong> number; space modules always sum to an <strong>odd</strong> number</td></tr>
+  <tr><td>Stop character</td><td>7 elements — four bars and three spaces — <strong>13 modules</strong> total</td></tr>
+  <tr><td>Reverse stop</td><td>The stop pattern read right-to-left is itself a valid pattern (followed by a 2-module bar), which is what makes the symbology bidirectionally readable</td></tr>
+</table>
+
+<div class="callout">
+  <span class="lbl">The parity rule is a real integrity check</span>
+  Because every character's bar modules are even and its space modules odd, a single misread element width usually breaks parity and fails immediately — before the mod-103 check is even reached. It costs nothing to implement and is where most single-element errors get caught.
+</div>
+
+<h3>2.2 Symbol inventory: 108 values</h3>
+<table>
+  <tr><th style="width:22%">Range</th><th style="width:20%">Purpose</th><th>Note</th></tr>
+  <tr><td><code>0 – 102</code></td><td>103 data values</td><td>Meaning depends on the active code set and on whether the value is a reserved special</td></tr>
+  <tr><td><code>103</code></td><td>START A</td><td>Pattern <code>211412</code></td></tr>
+  <tr><td><code>104</code></td><td>START B</td><td>Pattern <code>211214</code></td></tr>
+  <tr><td><code>105</code></td><td>START C</td><td>Pattern <code>211232</code></td></tr>
+  <tr><td><code>106</code></td><td>STOP</td><td>Pattern <code>2331112</code> — 13 modules</td></tr>
+  <tr><td>—</td><td>Reverse stop</td><td>Same pattern reversed; makes 108 total</td></tr>
+</table>
+
+<!-- ================================================================ -->
+<h2 id="s3"><span class="num">3.</span> The three code sets</h2>
+
+<p>Code 128 can address 128 ASCII values because it does not use one mapping — it uses three, chosen by the start character and then switched at will inside the symbol.</p>
+
+<table>
+  <tr><th style="width:14%">Code set</th><th style="width:32%">Covers</th><th style="width:22%">Value mapping</th><th>Use when</th></tr>
+  <tr>
+    <td><span class="tag a">A</span></td>
+    <td>ASCII 0–95 — control characters, digits, uppercase letters, punctuation</td>
+    <td>ASCII 32–95 → value <code>ASCII − 32</code>;<br>ASCII 0–31 → value <code>ASCII + 64</code></td>
+    <td>The data contains control characters (e.g. TAB, CR, GS) before any lowercase letter</td>
+  </tr>
+  <tr>
+    <td><span class="tag b">B</span></td>
+    <td>ASCII 32–127 — digits, letters in both cases, punctuation</td>
+    <td>value = <code>ASCII − 32</code></td>
+    <td>General alphanumeric text. The most common default</td>
+  </tr>
+  <tr>
+    <td><span class="tag c">C</span></td>
+    <td>The digit pairs <code>00</code>–<code>99</code></td>
+    <td>The pair itself is the value</td>
+    <td>Long numeric runs. Two digits per character</td>
+  </tr>
+</table>
+
+<div class="callout warn">
+  <span class="lbl">The classic implementation bug</span>
+  <strong>The value is not the ASCII code.</strong> In Set B, <code>'A'</code> is 33, not 65. In Set A, <code>'A'</code> is also 33, but a control character like <code>CR</code> is 77, not 13. Using raw ASCII produces a systematically wrong check character — the symbol may still print beautifully and simply never scan.
+</div>
+
+<h3>3.1 Choosing a start character</h3>
+<p>The conventional heuristic (stated in AIM and most encoder references):</p>
+<ol>
+  <li>If the data begins with <strong>four or more digits</strong> (and an even count), use <strong>START C</strong>.</li>
+  <li>Otherwise, if a <strong>control character</strong> occurs before any lowercase letter, use <strong>START A</strong>.</li>
+  <li>Otherwise use <strong>START B</strong>.</li>
+</ol>
+
+<h3>3.2 Switching mid-symbol</h3>
+<p>Inside a symbol the active set can change any number of times. This is why the same data can be represented by many different (equally valid) symbols — the standard explicitly says an application should <em>not</em> specify which code set to use.</p>
+
+<table>
+  <tr><th style="width:30%">Character</th><th style="width:14%">Value</th><th>Effect</th></tr>
+  <tr><td><strong>CODE C</strong></td><td>99 (in A or B)</td><td>Switch to Set C for the remainder, until another switch</td></tr>
+  <tr><td><strong>CODE B</strong></td><td>100 (in A), 100 (in C)</td><td>Switch to Set B</td></tr>
+  <tr><td><strong>CODE A</strong></td><td>101 (in B), 101 (in C)</td><td>Switch to Set A</td></tr>
+  <tr><td><strong>SHIFT</strong></td><td>98 (in A or B)</td><td>Swap to the other of A/B for <em>exactly one character</em>, then revert</td></tr>
+</table>
+
+<div class="callout">
+  <span class="lbl">When Set C is worth it</span>
+  Switching costs one character and saves one character per two digits. So a switch to Set C only breaks even at four digits and pays off beyond that. Encoding <code>X00Y</code> through Set C actually produces a <em>longer</em> symbol — 8 characters instead of 7 — because you pay to enter and to leave. A good encoder checks run length, not just "are these digits."
+</div>
+
+<!-- ================================================================ -->
+<h2 id="s4"><span class="num">4.</span> Special values and code switching</h2>
+
+<p>Values 96–102 are reserved specials whose meaning varies by code set. This table is the single most error-prone part of the symbology:</p>
+
+<table>
+  <tr><th style="width:12%">Value</th><th style="width:14%"><span class="tag a">Set A</span></th><th style="width:14%"><span class="tag b">Set B</span></th><th style="width:14%"><span class="tag c">Set C</span></th><th>Meaning</th></tr>
+  <tr><td><code>96</code></td><td>FNC3</td><td>FNC3</td><td>—</td><td>Initialise / reader programming</td></tr>
+  <tr><td><code>97</code></td><td>FNC2</td><td>FNC2</td><td>—</td><td>Message append</td></tr>
+  <tr><td><code>98</code></td><td>SHIFT</td><td>SHIFT</td><td>—</td><td>Swap A↔B for one character</td></tr>
+  <tr><td><code>99</code></td><td>CODE C</td><td>CODE C</td><td>—</td><td>Switch to Set C</td></tr>
+  <tr><td><code>100</code></td><td>CODE B</td><td>FNC4</td><td>CODE B</td><td>Note the collision in Set B</td></tr>
+  <tr><td><code>101</code></td><td>FNC4</td><td>CODE A</td><td>CODE A</td><td>Note the collision in Set A</td></tr>
+  <tr><td><code>102</code></td><td>FNC1</td><td>FNC1</td><td>FNC1</td><td>GS1 identifier / field separator</td></tr>
+</table>
+
+<p class="tnote">Value 100 means "switch to Code B" in Sets A and C, but "FNC4" in Set B. Value 101 reverses that. This asymmetry is a frequent source of bugs in hand-rolled encoders.</p>
+
+<!-- ================================================================ -->
+<h2 id="s5"><span class="num">5.</span> The check character</h2>
+
+<p>Every Code 128 symbol carries exactly one check character, computed by a <strong>weighted modulo-103 sum</strong>, positioned between the last data character and the stop.</p>
+
+<h3>5.1 The algorithm</h3>
+<ol>
+  <li>Take the <strong>value</strong> (0–102) of the start character. The start has weight <strong>1</strong>.</li>
+  <li>For each following character (including switches, shifts and FNCs), multiply its value by its <strong>1-based position</strong>, where the first character after the start has weight 1, the next 2, and so on.</li>
+  <li>Sum all the products and the start value.</li>
+  <li>Take the total <strong>mod 103</strong>.</li>
+  <li>That remainder is the check character's value. Append it before the stop.</li>
+</ol>
+
+<div class="ascii"><code><span class="hl2">check = ( start_value + Σ (valueᵢ × positionᵢ) ) mod 103</span></code></div>
+
+<h3>5.2 Worked example — <code>Code128</code> in Set B</h3>
+<table>
+  <tr><th>Character</th><th>Value</th><th>Position</th><th>Product</th></tr>
+  <tr><td>START B</td><td>104</td><td>1 (start)</td><td>104</td></tr>
+  <tr><td>C</td><td>35</td><td>1</td><td>35</td></tr>
+  <tr><td>o</td><td>79</td><td>2</td><td>158</td></tr>
+  <tr><td>d</td><td>68</td><td>3</td><td>204</td></tr>
+  <tr><td>e</td><td>69</td><td>4</td><td>276</td></tr>
+  <tr><td>1</td><td>17</td><td>5</td><td>85</td></tr>
+  <tr><td>2</td><td>18</td><td>6</td><td>108</td></tr>
+  <tr><td>8</td><td>24</td><td>7</td><td>168</td></tr>
+  <tr><td colspan="3"><strong>Total</strong></td><td><strong>1138</strong></td></tr>
+  <tr><td colspan="3"><strong>1138 mod 103</strong></td><td><strong>5</strong></td></tr>
+</table>
+<p>The check value is <strong>5</strong>, which in Set B is the character <code>%</code>. Final symbol: <code>[START B] C o d e 1 2 8 % [STOP]</code>.</p>
+
+<h3>5.3 Three ways this goes wrong</h3>
+<table>
+  <tr><th style="width:34%">Mistake</th><th>Consequence</th></tr>
+  <tr><td>Using the ASCII value instead of the code-set value</td><td>Off by a consistent offset; some labels scan, most don't</td></tr>
+  <tr><td>Omitting the start value from the sum</td><td>Every symbol wrong by 103, 104 or 105</td></tr>
+  <tr><td>Using 0-based positions</td><td>Every weight shifted by one; fails on nearly every reader</td></tr>
+</table>
+
+<div class="callout ok">
+  <span class="lbl">Verified in the tool</span>
+  The companion tool implements this algorithm directly and is checked against four published worked examples: <code>PJJ123C</code> → 54, <code>Code128</code> → 5, <code>25</code> in Set C → 27, and <code>ABC-abc-1234</code> → 54. All four reproduce exactly.
+</div>
+
+<!-- ================================================================ -->
+<h2 id="s6"><span class="num">6.</span> Function characters</h2>
+
+<p>Four non-data function characters carry instructions rather than data. They are the least understood and most security-relevant part of the symbology.</p>
+
+<h3>6.1 FNC1 — GS1 identifier and separator</h3>
+<ul>
+  <li><strong>In the first position after the start character</strong>, FNC1 is <em>reserved by AIM and GS1</em>. Its presence there is the definition of a <strong>GS1-128</strong> symbol. A symbol that doesn't start this way is never GS1-128; one that does always is.</li>
+  <li><strong>Elsewhere</strong>, FNC1 is a data separator. It terminates a <em>variable-length</em> GS1 element string so the next Application Identifier can be found.</li>
+  <li><strong>Transmission:</strong> FNC1 has no ASCII value, so scanners transmit it as <code>GS</code> (ASCII 29, <code>0x1D</code>). The GS1 specification requires this substitution.</li>
+</ul>
+
+<h3>6.2 FNC2 — Message Append</h3>
+<p>Tells the reader to concatenate the data in this symbol with the data from the next symbol scanned. Rare; used where a message spans multiple labels.</p>
+
+<h3>6.3 FNC3 — Initialise</h3>
+<div class="callout warn">
+  <span class="lbl">Security note</span>
+  FNC3 instructs the scanner to treat the symbol's data as <strong>reader programming commands</strong> and — crucially — <strong>not to transmit the data at all</strong>. In practice this means a printed barcode can attempt to reconfigure a scanner: enabling presentation mode, restoring factory defaults, changing symbology settings. Most readers require a physical "programming enable" state or a configuration flag to honour it, precisely because it is a known attack surface. <strong>Never emit FNC3 in identity-document work</strong>, and treat unexpected FNC3 in scanned input as hostile.
+</div>
+
+<h3>6.4 FNC4 — Extended ASCII (Latin-1)</h3>
+<p>FNC4 is the bridge from 7-bit ASCII to the 8-bit ISO/IEC 8859-1 range (128–255):</p>
+<table>
+  <tr><th style="width:34%">Usage</th><th>Effect</th></tr>
+  <tr><td>Single FNC4</td><td>Adds 128 to the value of the <strong>next</strong> data character only, then reverts</td></tr>
+  <tr><td>Two consecutive FNC4</td><td>Adds 128 to <strong>all following</strong> characters until two more FNC4s, or the end of the symbol</td></tr>
+  <tr><td>FNC4 followed by SHIFT</td><td>Reaches characters in the other code set's extended range</td></tr>
+</table>
+<p>From Set A, FNC4 reaches Latin-1 characters 160–223; the lowercase accented range 224–254 needs FNC4 plus SHIFT into Set B. FNC4 is <strong>not permitted in GS1-128</strong>.</p>
+
+<!-- ================================================================ -->
+<h2 id="s7"><span class="num">7.</span> GS1-128 — the dominant real-world use</h2>
+
+<p>GS1-128 (formerly UCC/EAN-128) is not a different symbology: it is <strong>Code 128 plus a data grammar</strong>. The grammar is Application Identifiers.</p>
+
+<h3>7.1 Application Identifiers</h3>
+<p>An AI is a 2–4 digit prefix that tells the receiving system what the following data means and how long it is. In the human-readable line AIs appear in <strong>brackets</strong>; the brackets are <em>not encoded</em>.</p>
+
+<table>
+  <tr><th style="width:10%">AI</th><th style="width:22%">Meaning</th><th style="width:20%">Format</th><th>Separator needed?</th></tr>
+  <tr><td><code>00</code></td><td>SSCC (serial shipping container code)</td><td>18 digits</td><td>No — fixed length</td></tr>
+  <tr><td><code>01</code></td><td>GTIN</td><td>14 digits</td><td>No — fixed length</td></tr>
+  <tr><td><code>10</code></td><td>Batch / lot number</td><td>up to 20 alphanumeric</td><td><strong>Yes, if not last</strong></td></tr>
+  <tr><td><code>11</code> / <code>13</code> / <code>15</code> / <code>17</code></td><td>Production / packaging / best-before / expiry date</td><td>6 digits <code>YYMMDD</code></td><td>No — fixed length</td></tr>
+  <tr><td><code>21</code></td><td>Serial number</td><td>up to 20 alphanumeric</td><td><strong>Yes, if not last</strong></td></tr>
+  <tr><td><code>30</code> / <code>37</code></td><td>Variable / count</td><td>up to 8 digits</td><td><strong>Yes</strong></td></tr>
+</table>
+
+<div class="callout">
+  <span class="lbl">The separator rule</span>
+  <strong>Fixed-length</strong> fields need no separator — the scanner knows exactly how many characters to read. <strong>Variable-length</strong> fields must be terminated by FNC1 unless they are the last element in the symbol. Omit that separator and the parser cannot find where the lot number ends: it swallows the expiry date that follows.
+</div>
+
+<h3>7.2 Example</h3>
+<div class="ascii"><code><span class="hl2">HRI</span>   (01)09501101530003(17)271231(10)L2609(21)A7K29Q
+<span class="hl3">raw</span>   0109501101530003 17271231 10L2609 <span class="hl">&lt;GS&gt;</span> 21A7K29Q
+        └── GTIN ──┘ └expiry┘ └lot──┘  ↑ FNC1        └serial┘</code></div>
+<p class="tnote">GTIN and expiry are fixed-length, so no separator is needed between them. The lot is variable-length and is followed by another element, so a FNC1 (transmitted as GS) separates it from the serial.</p>
+
+<h3>7.3 GTIN check digit</h3>
+<p>The 14th digit of a GTIN is a <strong>modulo-10 weighted check digit</strong>, independent of the Code 128 check character. Weights alternate 3, 1, 3, 1… from the right of the 13-digit body; the check digit is whatever makes the total a multiple of 10. The tool validates this, so a mistyped GTIN is rejected before it is ever encoded.</p>
+
+<!-- ================================================================ -->
+<h2 id="s8"><span class="num">8.</span> Physical and print specifications</h2>
+
+<table>
+  <tr><th style="width:30%">Parameter</th><th>Requirement</th></tr>
+  <tr><td>X-dimension (narrow module)</td><td><strong>0.191 mm</strong> (7.5 mil) minimum per AIM USS; GS1 general distribution requires <strong>0.495 mm</strong></td></tr>
+  <tr><td>Symbol width</td><td><code>X × (11 × C + 2)</code> where C = symbol characters <em>including</em> the check character; the <code>+2</code> is the stop's extra two modules</td></tr>
+  <tr><td>Quiet zones</td><td><strong>≥ 10X</strong> on both the left and right; for Code 128 the greater of 10X or 2.54 mm</td></tr>
+  <tr><td>Bar height</td><td>Greater of <strong>5 mm or 15% of symbol length</strong>; GS1-128 logistics specifies <strong>12.70 mm</strong></td></tr>
+  <tr><td>Print quality</td><td>ISO/IEC 15416 (linear verifier), reported as <code>grade/aperture/wavelength</code> — e.g. <code>1.5/06/660</code>. Grade 2.5 (C) or better is a common floor; B is often specified</td></tr>
+  <tr><td>Verifier, not scanner</td><td>A phone app confirms <em>decode</em>; only a calibrated ISO/IEC 15426 verifier measures <em>grade</em></td></tr>
+  <tr><td>Printer resolution</td><td>Choose an X-dimension that is a whole number of printer dots: at 203 dpi, 0.125 / 0.250 / 0.375 mm; at 300 dpi, ~0.085 / 0.170 / 0.254 mm</td></tr>
+</table>
+
+<h3>8.1 The two failure modes that dominate</h3>
+<ol>
+  <li><strong>Quiet zone encroachment.</strong> At X = 0.191 mm, 10X is only 1.91 mm, so the fixed 2.54 mm floor takes over and the two zones consume 5.08 mm on their own. Borders, die lines and background graphics routinely eat this margin. It is the most common cause of "looks fine, scans intermittently."</li>
+  <li><strong>Truncated bar height.</strong> Height carries no data; it exists so a scanner at a slight angle still crosses every bar. Shrinking it to fit a label is a specification violation, not a design compromise.</li>
+</ol>
+
+<!-- ================================================================ -->
+<h2 id="s9"><span class="num">9.</span> Capacity and density</h2>
+
+<table>
+  <tr><th style="width:34%">Metric</th><th>Value</th></tr>
+  <tr><td>Modules per symbol character</td><td>11 (stop: 13)</td></tr>
+  <tr><td>Modules per numeric digit (Set C)</td><td><strong>5.5</strong></td></tr>
+  <tr><td>Modules per alphanumeric character (A/B)</td><td>11</td></tr>
+  <tr><td>Fixed overhead</td><td>35 modules (start 11 + check 11 + stop 13)</td></tr>
+  <tr><td>Additional overhead for GS1-128</td><td>11 modules (the FNC1 after the start)</td></tr>
+  <tr><td>Practical content length</td><td>Around 20–48 characters for a card- or label-sized symbol</td></tr>
+</table>
+
+<h3>9.1 Sizing example</h3>
+<p>A 20-character numeric string in Set C:</p>
+<pre><code>symbol characters = 10 (digit pairs) + 1 (check)   = 11
+modules           = 11 × 11 + 2                     = 123
+width at X=0.25mm = 123 × 0.25                      ≈ 30.8 mm
+plus quiet zones  = 2 × 10 × 0.25                    = 5.0 mm
+total width                                          ≈ 35.8 mm</code></pre>
+<p>The same 20 characters in Set B would need 20 symbol characters and be roughly twice as wide. That is the entire argument for Set C.</p>
+
+<!-- ================================================================ -->
+<h2 id="s10"><span class="num">10.</span> Code 128 versus PDF417</h2>
+
+<p>Both appear on ID cards; they do different jobs. This is the comparison that matters for the tool.</p>
+
+<table>
+  <tr><th style="width:22%">Dimension</th><th style="width:39%">Code 128 (ISO/IEC 15417)</th><th>PDF417 (ISO/IEC 15438)</th></tr>
+  <tr><td>Geometry</td><td>1D linear, single row</td><td>2D stacked, many rows</td></tr>
+  <tr><td>Capacity</td><td>~20–48 characters practically</td><td>~800+ characters practically</td></tr>
+  <tr><td>Error handling</td><td>Detection only — parity + mod-103 check</td><td>Detection <em>and correction</em> — Reed–Solomon, up to ~50% recoverable</td></tr>
+  <tr><td>Reader required</td><td>Any 1D laser or imager</td><td>2D imager</td></tr>
+  <tr><td>Structured data</td><td>Only with an external grammar (GS1 AIs)</td><td>Self-describing: header + subfiles + 3-letter element IDs</td></tr>
+  <tr><td>Damage tolerance</td><td>Poor — a scratch across the bars can kill the symbol</td><td>Good — error correction recovers from wear and lamination artifacts</td></tr>
+  <tr><td>AAMVA status</td><td><strong>Not specified.</strong> Annex D mandates PDF417 and is silent on 1D</td><td><strong>Minimum mandatory</strong> machine-readable technology (Annex D §D.3)</td></tr>
+  <tr><td>Typical card role</td><td>Support symbol — an inventory or document number</td><td>Full copy of the printed identity data</td></tr>
+</table>
+
+<div class="callout warn">
+  <span class="lbl">Why AAMVA didn't use Code 128 for identity data</span>
+  Three reasons, all visible in the table: it cannot hold a name, address and dates within a card-sized area; it has no error <em>correction</em>, so a worn card loses data outright; and it has no self-describing structure, so every reader would need a custom grammar. PDF417 solves all three. Code 128 survives on the card as a secondary symbol for a short, high-value string.
+</div>
+
+<!-- ================================================================ -->
+<h2 id="s11"><span class="num">11.</span> Code 128 on identity cards</h2>
+
+<p>Because Annex D specifies only PDF417, the content of a 1D symbol on a card is a <strong>jurisdiction decision</strong>. Known conventions:</p>
+
+<table>
+  <tr><th style="width:18%">Layout</th><th style="width:26%">Content</th><th>Evidence / notes</th></tr>
+  <tr><td><code>DCK</code></td><td>Inventory control number</td><td>Florida's official retail guide is explicit: the small 1D symbol contains <em>only</em> the inventory control number and <strong>no personal information</strong>. It exists for the agency's card-stock tracking.</td></tr>
+  <tr><td><code>DAQ</code></td><td>Licence / ID number</td><td>Common on older designs and for retail scanners that pre-date 2D imagers.</td></tr>
+  <tr><td><code>DCF</code></td><td>Document discriminator</td><td>Card-specific; changes on every reissue.</td></tr>
+  <tr><td>Concatenated</td><td>Number + discriminator</td><td>Plausible but issuer-specific. Note: this routinely exceeds what fits on a card at a legal X-dimension — see the sizing math in §9.</td></tr>
+</table>
+
+<div class="callout">
+  <span class="lbl">Practical reading</span>
+  If you scan a card's 1D symbol, expect a <strong>short opaque string</strong> — most likely an inventory number. Do not expect it to parse into identity fields, and do not assume any two issuers encode the same thing. The 2D PDF417 symbol is the one with structured, standardised data.
+</div>
+
+<!-- ================================================================ -->
+<h2 id="s12"><span class="num">12.</span> Implementation notes</h2>
+
+<p>What the companion tool (<code>code128_core.py</code>) implements, and the decisions behind it:</p>
+
+<table>
+  <tr><th style="width:32%">Concern</th><th>Implementation</th></tr>
+  <tr><td>Pattern table</td><td>All 107 patterns hard-coded from ISO/IEC 15417 Table 1; a self-test verifies every entry is 11 modules, bars even, spaces odd, elements 1–4 modules, and the stop is 13 modules</td></tr>
+  <tr><td>Value mapping</td><td>Correct Set A two-branch mapping (32–95 → 0–63; 0–31 → 64–95), not raw ASCII</td></tr>
+  <tr><td>Code-set selection</td><td>Heuristic start choice; digit runs of ≥4 switch to Set C; single-character mismatches use SHIFT where cheaper than a full switch</td></tr>
+  <tr><td>Check character</td><td>Weighted mod-103 with the full term-by-term trace exposed for inspection</td></tr>
+  <tr><td>FNC1</td><td>GS1 mode inserts FNC1 immediately after the start</td></tr>
+  <tr><td>FNC4</td><td>Automatic for characters above ASCII 127, via Latin-1 decomposition</td></tr>
+  <tr><td>GS1 grammar</td><td>AI validation, GTIN mod-10 check digit, fixed/variable-length separator logic, HRI generation and parsing</td></tr>
+  <tr><td>Verification</td><td>Every rendered symbol is decoded with zxing-cpp and compared to the input</td></tr>
+</table>
+
+<h3>12.1 Verification performed</h3>
+<pre><code>Pattern table integrity ....... 107 patterns, all structural rules pass
+Published checksum examples ... 4/4 exact  (PJJ123C→54, Code128→5, 25→27, ABC-abc-1234→54)
+Self-render decode test ....... 10/10 round-trip through zxing-cpp
+GS1-128 round trip ............ build → encode → render → decode → parse: exact match
+GTIN check digit .............. valid accepted, invalid rejected with the expected digit
+Latin-1 via FNC4 .............. "Café Ñ 40" encodes and decodes exactly
+Bad GS1 data .................. wrong GTIN check digit and month 13 both rejected</code></pre>
+
+<!-- ================================================================ -->
+<h2 id="s13"><span class="num">13.</span> Glossary &amp; sources</h2>
+
+<h3>Glossary</h3>
+<table>
+  <tr><th style="width:24%">Term</th><th>Meaning</th></tr>
+  <tr><td>X-dimension</td><td>Width of the narrowest module; every other dimension scales from it</td></tr>
+  <tr><td>Module</td><td>The fundamental unit of width; a character is 11 modules</td></tr>
+  <tr><td>Symbol character</td><td>One 11-module group: 3 bars + 3 spaces</td></tr>
+  <tr><td>Quiet zone</td><td>Blank margin either side; ≥10X, required for the scanner to find the symbol edges</td></tr>
+  <tr><td>Code set</td><td>One of three character mappings (A, B, C)</td></tr>
+  <tr><td>Check character</td><td>Mandatory mod-103 weighted checksum; not printed, not transmitted</td></tr>
+  <tr><td>FNC1–4</td><td>Function characters carrying instructions rather than data</td></tr>
+  <tr><td>GS1-128</td><td>Code 128 starting with FNC1, carrying Application Identifier element strings</td></tr>
+  <tr><td>AI</td><td>Application Identifier — 2–4 digit prefix defining the field that follows</td></tr>
+  <tr><td>GTIN</td><td>Global Trade Item Number; 14 digits including a mod-10 check digit</td></tr>
+  <tr><td>HRI</td><td>Human-readable interpretation — the text printed under the bars</td></tr>
+  <tr><td>ISO/IEC 15416</td><td>Print-quality grading standard for linear symbols</td></tr>
+</table>
+
+<h3>Sources</h3>
+<ul>
+  <li><strong>ISO/IEC 15417:2007</strong> — <em>Information technology — Automatic identification and data capture techniques — Code 128 bar code symbology specification</em>. Sections 4.1 (characteristics), 4.2 (symbol structure), 4.3.1 (character structure and parity), 4.3.2 (code sets), Annex A.1 (check character).</li>
+  <li><strong>AIM Uniform Symbology Specification (USS) Code 128</strong> — the pre-ISO reference, largely identical; source of the transmission rules (start/stop/check/FNC are not transmitted).</li>
+  <li><strong>GS1 General Specifications</strong> — §5.4.3: FNC1 semantics, the reserved double-start pattern that defines GS1-128, the separator requirement for variable-length element strings, and the 0.495 mm / 12.70 mm dimensional minima.</li>
+  <li><strong>ISO/IEC 15416</strong> — print quality for linear symbols; grade/aperture/wavelength notation. <strong>ISO/IEC 15426</strong> — verifier conformance.</li>
+  <li>GS1 Application Identifier reference — <a href="https://ref.gs1.org/ai">ref.gs1.org/ai</a>; AI formats and FNC1 requirements.</li>
+  <li>Worked checksum examples cross-checked against published references for <code>PJJ123C</code> (Start A), <code>Code128</code> (Start B), the USS-128 Set C figure, and <code>ABC-abc-1234</code>.</li>
+</ul>
+
+<footer>
+  <p><strong>Scope &amp; caveats.</strong> Describes the symbology as specified and the dimensional and quality requirements as of December 2026. Trading-partner and application specifications are frequently stricter than the base standard — confirm the requirements of the scheme you print into. Nothing here is legal or compliance advice.</p>
+  <p>Companion files: <code>code128_core.py</code> (engine) · <code>Code128_Research_Report.html</code> (this report) · <code>app.py</code> / <code>cli.py</code> (interfaces) · the PDF417 research report and generator remain in the parent folder.</p>
+</footer>
+
+</div>
+</body>
+</html>

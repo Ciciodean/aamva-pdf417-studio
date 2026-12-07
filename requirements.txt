@@ -1,0 +1,6 @@
+flask>=3.0
+gunicorn>=21.2
+Pillow>=10.0
+pdf417gen>=0.8.1
+zxing-cpp>=2.2
+python-barcode>=0.15

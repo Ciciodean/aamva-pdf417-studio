@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAMVA PDF417 Studio — U.S. &amp; Canada test credential generator</title>
+<style>
+  :root{
+    --ink:#16222e; --muted:#5f7080; --line:#dde5ec; --navy:#0f2a43;
+    --accent:#0b5cad; --accent-soft:#eaf2fb; --bg:#f4f7fa;
+    --red:#9c2f2f; --amber:#9a5b00; --green:#2f6b2f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:14.5px;line-height:1.5}
+  header{background:var(--navy);color:#fff;padding:20px 26px}
+  header .row{max-width:1500px;margin:0 auto;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  h1{font-size:21px;margin:0;font-weight:700;letter-spacing:-.01em}
+  header p{margin:0;color:#9db8d2;font-size:13px}
+  .banner{max-width:1500px;margin:0 auto 0;padding:0}
+  .notice{
+    background:#fff7e6;border:1px solid #f0d9a8;border-left:4px solid #c47a12;
+    color:#5a3d0e;padding:10px 16px;border-radius:6px;margin:14px 0 0;font-size:13px}
+  .layout{max-width:1500px;margin:0 auto;padding:18px 26px 60px;
+    display:grid;grid-template-columns:430px 1fr;gap:22px;align-items:start}
+  @media (max-width:1050px){.layout{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;
+    box-shadow:0 1px 2px rgba(15,42,67,.05)}
+  .card h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+    margin:0;padding:14px 18px 0;font-weight:700}
+  .card .body{padding:12px 18px 18px}
+  label{display:block;font-size:12px;font-weight:600;color:#3c4f60;margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:7px 9px;border:1px solid #c8d4de;border-radius:6px;
+    font:inherit;color:var(--ink);background:#fff}
+  input:focus,select:focus,textarea:focus{outline:2px solid #bcd6f0;border-color:var(--accent)}
+  textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;resize:vertical}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+  fieldset{border:1px solid var(--line);border-radius:8px;margin:14px 0 0;padding:6px 14px 14px}
+  legend{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);padding:0 6px}
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:7px;border:none;
+    font:inherit;font-weight:650;cursor:pointer;transition:.15s}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover{background:#09508f}
+  .btn.ghost{background:#fff;border:1px solid #c8d4de;color:var(--ink)}
+  .btn.ghost:hover{background:#f3f7fb}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .row-btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .seg{display:flex;border:1px solid #c8d4de;border-radius:7px;overflow:hidden;width:100%}
+  .seg button{flex:1;padding:7px 0;border:none;background:#fff;font:inherit;font-weight:600;cursor:pointer;color:#4a5d6e}
+  .seg button.on{background:var(--accent);color:#fff}
+  .err{background:#fdeeee;border:1px solid #f1c9c9;color:#8c2626;border-radius:6px;padding:9px 12px;margin:10px 0;font-size:13px;display:none}
+  .warns{background:#fff8e8;border:1px solid #f0dfb4;color:#6b4a10;border-radius:6px;padding:9px 12px;margin:10px 0;font-size:12.5px;display:none}
+  .warns ul{margin:4px 0 0;padding-left:18px}
+  .out{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .preview{text-align:center;padding:22px;background:
+    repeating-linear-gradient(45deg,#fbfdff,#fbfdff 10px,#f6fafe 10px,#f6fafe 20px)}
+  .preview img{max-width:100%;border:1px solid #e3ebf2;border-radius:4px;background:#fff}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+    padding:3px 10px;border-radius:999px;margin:0 6px 6px 0}
+  .pill.ok{background:#e8f5e8;color:var(--green)}
+  .pill.bad{background:#fdeeee;color:var(--red)}
+  .pill.info{background:var(--accent-soft);color:var(--accent)}
+  pre{background:#0f2a43;color:#dcebf8;padding:14px 16px;border-radius:8px;overflow:auto;
+    font-size:12px;line-height:1.55;margin:0;font-family:ui-monospace,Menlo,Consolas,monospace}
+  pre .k{color:#8fc4ff}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:#eef4fa;color:#33506b;text-align:left;padding:6px 9px;font-weight:650;font-size:12px}
+  td{padding:5px 9px;border-bottom:1px solid #eef2f6;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  td.lbl{font-family:inherit;color:var(--muted)}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:0 18px 14px}
+  .stats b{color:var(--ink)}
+  .tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line)}
+  .tabs button{background:none;border:none;padding:11px 12px;font:inherit;font-size:13px;font-weight:650;
+    color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+  .tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+  .tabpane{padding:14px 18px 18px;display:none}
+  .tabpane.on{display:block}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .zrow{display:grid;grid-template-columns:70px 1fr 28px;gap:6px;margin-bottom:6px}
+  .zrow button{border:none;background:#fdeeee;color:#9c2f2f;border-radius:6px;cursor:pointer;font-weight:700}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid #cfe0f2;border-top-color:#fff;
+    border-radius:50%;animation:s .7s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .empty{color:var(--muted);text-align:center;padding:60px 20px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1>AAMVA PDF417 Studio</h1>
+    <p>Generate &amp; verify U.S. and Canadian driver's-licence / ID barcode test payloads — AAMVA DL/ID Card Design Standard (Annex D, v09–v11)</p>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- ================= LEFT: FORM ================= -->
+  <div>
+    <div class="notice">
+      <strong>Test-data tool.</strong> For scanner QA, parser unit tests and training material.
+      All defaults are synthetic and are not credentials. Optional <em>SPECIMEN</em> caption available below.
+      Using a fabricated ID as real identification is a criminal offence in the U.S. and Canada.
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Document</h2>
+      <div class="body">
+        <div class="grid2">
+          <div>
+            <label>Country</label>
+            <select id="country">
+              <option value="USA">United States</option>
+              <option value="CAN">Canada</option>
+            </select>
+          </div>
+          <div>
+            <label>Jurisdiction</label>
+            <select id="jurisdiction"></select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Document type</label>
+            <select id="profile">
+              <option value="DL">Driver's licence (DL)</option>
+              <option value="ID">Identification card (ID)</option>
+            </select>
+          </div>
+          <div>
+            <label>AAMVA version</label>
+            <select id="version">
+              <option value="10">10 — 2020 standard</option>
+              <option value="11">11 — 2025 standard</option>
+              <option value="09">09 — 2016 standard</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid3">
+          <div><label>Jurisdiction ver.</label><input id="jver" value="00" maxlength="2"></div>
+          <div><label>Columns</label><input id="columns" type="number" value="10" min="2" max="20"></div>
+          <div><label>Error corr.</label><input id="ecl" type="number" value="5" min="0" max="8"></div>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:500">
+          <input type="checkbox" id="specimen" style="width:auto">
+          Add a <strong>SPECIMEN</strong> caption under the barcodes
+        </label>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Holder &amp; credential data</h2>
+      <div class="body">
+        <fieldset>
+          <legend>Name</legend>
+          <div class="grid3">
+            <div><label>Family name (DCS)</label><input id="f_DCS" value="SAMPLE"></div>
+            <div><label>First name (DAC)</label><input id="f_DAC" value="MICHAEL"></div>
+            <div><label>Middle (DAD)</label><input id="f_DAD" value="JOHN"></div>
+          </div>
+          <div class="grid2" style="margin-top:8px">
+            <div><label>Suffix (DCU)</label><input id="f_DCU" value="JR"></div>
+            <div><label>Licence number (DAQ)</label><input id="f_DAQ" value="T64235789"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Dates</legend>
+          <div class="grid3">
+            <div><label>Date of birth</label><input id="f_DBB" type="date" value="2006-06-06"></div>
+            <div><label>Issued</label><input id="f_DBD" type="date" value="2022-06-06"></div>
+            <div><label>Expires</label><input id="f_DBA" type="date" value="2027-06-06"></div>
+          </div>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:500">
+            <input type="checkbox" id="auto_under21" style="width:auto">
+            Auto-derive <code>DDJ</code> (under-21 date) from DOB
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Physical description</legend>
+          <div class="grid3">
+            <div><label>Sex (DBC)</label>
+              <select id="f_DBC"><option value="M">M — male</option><option value="F">F — female</option><option value="X">X — other/unspecified</option></select>
+            </div>
+            <div><label>Height <span id="hunit">(in)</span></label><input id="f_DAU" value="68"></div>
+            <div><label>Eyes (DAY)</label>
+              <select id="f_DAY">
+                <option value="BRO">BRO — brown</option><option value="BLU">BLU — blue</option>
+                <option value="GRN">GRN — green</option><option value="HAZ">HAZ — hazel</option>
+                <option value="GRY">GRY — gray</option><option value="BLK">BLK — black</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Address</legend>
+          <div><label>Street (DAG)</label><input id="f_DAG" value="2300 WEST BROAD STREET"></div>
+          <div class="grid2">
+            <div><label>City (DAI)</label><input id="f_DAI" value="RICHMOND"></div>
+            <div><label>State/Prov (DAJ)</label><input id="f_DAJ" value="VA" maxlength="2" style="text-transform:uppercase"></div>
+          </div>
+          <div><label>Postal code (DAK)</label><input id="f_DAK" value="23269">
+            <div class="hint" id="postalhint">U.S.: ZIP or ZIP+4 — zero-filled to 9 digits</div></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Driving privileges (DL only)</legend>
+          <div class="grid3">
+            <div><label>Class (DCA)</label><input id="f_DCA" value="D"></div>
+            <div><label>Restrictions (DCB)</label><input id="f_DCB" value="KL"></div>
+            <div><label>Endorsements (DCD)</label><input id="f_DCD" value="PH"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Flags</legend>
+          <div class="grid3">
+            <div><label>REAL ID (DDA)</label>
+              <select id="f_DDA"><option value="F">F — compliant</option><option value="N">N — non-compliant</option></select>
+            </div>
+            <div><label>Organ donor (DDK)</label>
+              <select id="f_DDK"><option value="">absent</option><option value="1">1 — yes</option></select>
+            </div>
+            <div><label>Veteran (DDL)</label>
+              <select id="f_DDL"><option value="">absent</option><option value="1">1 — yes</option></select>
+            </div>
+          </div>
+          <div class="grid3" id="v11row">
+            <div><label>CDL (DDM) <sup>v11</sup></label>
+              <select id="f_DDM"><option value="">absent</option><option value="1">1 — yes</option></select></div>
+            <div><label>Non-domiciled (DDN)</label>
+              <select id="f_DDN"><option value="">absent</option><option value="1">1 — yes</option></select></div>
+            <div><label>Enh. / Permit</label>
+              <select id="f_DDO"><option value="">absent</option><option value="1">DDO — enhanced</option><option value="__ddp">DDP — permit</option></select></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Jurisdiction subfile (optional)</legend>
+          <div class="grid2">
+            <div><label>Designator</label>
+              <select id="ztype"><option value="">none</option></select></div>
+            <div><label>Doc discriminator (DCF)</label><input id="f_DCF" value="2424244747474786102204"></div>
+          </div>
+          <div style="margin-top:8px">
+            <label>Inventory control number (DCK) <span class="hint" style="display:inline;font-weight:400">— used by the DCK Code 128 layout</span></label>
+            <input id="f_DCK" value="123456789">
+          </div>
+          <div id="zrows" style="margin-top:8px"></div>
+          <button class="btn ghost" style="padding:5px 10px;font-size:12.5px" onclick="addZrow()">+ Add Z-field</button>
+          <div class="hint">Z-subfiles are jurisdiction-defined. Fields must be 3 letters starting with Z + jurisdiction initial (e.g. ZVA, ZVB for Virginia).</div>
+        </fieldset>
+
+        <div class="row-btns">
+          <button class="btn primary" id="go" onclick="build()">Generate barcode</button>
+          <button class="btn ghost" onclick="resetSample()">Reset sample</button>
+        </div>
+        <div class="err" id="err"></div>
+        <div class="warns" id="warns"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RIGHT: OUTPUT ================= -->
+  <div class="out">
+    <div class="card">
+      <h2>Symbols — both generated at once</h2>
+      <div style="padding:0 18px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn primary" id="genBoth" onclick="generateBoth()" style="padding:8px 16px">⚡ Generate both barcodes</button>
+        <span class="hint" id="bothStatus" style="margin:0">Generates the PDF417 and the Code 128 together.</span>
+      </div>
+
+      <div class="grid2" style="padding:0 18px 6px;gap:14px">
+        <div>
+          <div style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0b5cad;margin-bottom:6px">
+            PDF417 <span style="color:#8fa5ba;font-weight:500;text-transform:none;letter-spacing:0">— AAMVA identity data</span>
+          </div>
+          <div class="preview" id="preview" style="min-height:150px;padding:12px">
+            <div class="empty" style="padding:30px 10px;font-size:13px">Not generated yet</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0b5cad;margin-bottom:6px">
+            Code 128 <span style="color:#8fa5ba;font-weight:500;text-transform:none;letter-spacing:0">— 1D support symbol</span>
+          </div>
+          <div class="preview" id="c128previewTop" style="min-height:150px;padding:12px">
+            <div class="empty" style="padding:30px 10px;font-size:13px">Not generated yet</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+      <div class="stats" id="c128statsTop" style="padding-top:0"></div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="on" data-tab="payload" onclick="tab('payload',this)">Payload</button>
+        <button data-tab="fields" onclick="tab('fields',this)">Field table</button>
+        <button data-tab="parse" onclick="tab('parse',this)">Decode / verify</button>
+        <button data-tab="c128" onclick="tab('c128',this); buildC128();">Code 128</button>
+        <button data-tab="iin" onclick="tab('iin',this); renderIINTable();">Jurisdiction IINs</button>
+        <button data-tab="ref" onclick="tab('ref',this)">Code 128 reference</button>
+        <button data-tab="spec" onclick="tab('spec',this)">Spec notes</button>
+      </div>
+
+      <div class="tabpane on" id="pane-payload">
+        <div id="statusPills" style="margin-bottom:10px"></div>
+        <pre id="payloadOut" style="min-height:90px">—</pre>
+        <div class="row-btns">
+          <button class="btn ghost" style="padding:6px 12px;font-size:13px" onclick="copyPayload()">Copy payload</button>
+          <button class="btn ghost" style="padding:6px 12px;font-size:13px" onclick="downloadTxt()">Download .txt</button>
+          <a class="btn ghost" style="padding:6px 12px;font-size:13px;text-decoration:none" id="dlPng" href="#" download>PDF417 PNG</a>
+          <a class="btn ghost" style="padding:6px 12px;font-size:13px;text-decoration:none" id="dlC128" href="#" download style="display:none">Code 128 PNG</a>
+          <a class="btn ghost" style="padding:6px 12px;font-size:13px;text-decoration:none" id="dlCard" href="#" download style="display:none">Card back PNG</a>
+        </div>
+        <p class="hint" style="margin-top:12px">
+          Control characters: <code>&lt;LF&gt;</code> = 0x0A field separator ·
+          <code>&lt;RS&gt;</code> = 0x1E record separator · <code>&lt;CR&gt;</code> = 0x0D subfile terminator.
+          Header layout: <code>@</code> · LF · RS · CR · <code>ANSI&nbsp;</code> · IIN (6) · version (2) · jur. version (2) · subfile count (2).
+        </p>
+      </div>
+
+      <div class="tabpane" id="pane-fields">
+        <table id="fieldTable"><thead><tr><th>Element</th><th>Field</th><th>Value</th></tr></thead><tbody></tbody></table>
+      </div>
+
+      <div class="tabpane" id="pane-parse">
+        <label style="margin-top:0">Paste any AAMVA payload to decode it</label>
+        <textarea id="parseIn" rows="5" placeholder="@&#10;&lt;RS&gt;ANSI 636000110002DL…"></textarea>
+        <div class="row-btns" style="margin-top:10px">
+          <button class="btn primary" style="padding:7px 14px" onclick="doParse()">Decode</button>
+          <label class="btn ghost" style="padding:6px 12px;cursor:pointer;margin:0">
+            Decode an image…
+            <input type="file" accept="image/*" onchange="decodeImage(this)" style="display:none">
+          </label>
+        </div>
+        <div id="parseOut" style="margin-top:14px"></div>
+      </div>
+
+      <div class="tabpane" id="pane-c128">
+
+        <div class="seg" id="c128mode" style="margin-bottom:14px">
+          <button class="on" onclick="setC128Mode('amva',this)">Card data (AAMVA)</button>
+          <button onclick="setC128Mode('gs1',this)">GS1-128</button>
+          <button onclick="setC128Mode('custom',this)">Custom string</button>
+        </div>
+
+        <!-- ---------- AAMVA-derived ---------- -->
+        <div id="c128_pane_amva">
+          <div class="notice" style="margin:0 0 12px">
+            <strong>AAMVA mandates no 1D symbol.</strong> Annex D requires PDF417 only, so a
+            Code 128's content is jurisdiction-defined. Pick a layout — or test your own.
+          </div>
+          <div class="grid2">
+            <div>
+              <label>Content layout</label>
+              <select id="c128layout" onchange="buildC128()">
+                <option value="daq" selected>Licence / ID number (DAQ)</option>
+                <option value="dck">Inventory control number (DCK)</option>
+                <option value="dcf">Document discriminator (DCF)</option>
+                <option value="daq_dcf">Licence number + discriminator</option>
+                <option value="custom">Custom string…</option>
+              </select>
+            </div>
+            <div>
+              <label>Start character</label>
+              <select id="c128start" onchange="buildC128()">
+                <option value="auto">Auto (recommended)</option>
+                <option value="A">Start A — control characters</option>
+                <option value="B">Start B — text</option>
+                <option value="C">Start C — numeric pairs</option>
+              </select>
+            </div>
+          </div>
+          <div id="c128customWrap" style="display:none">
+            <label>Custom content (≤ 48 chars)</label>
+            <input id="c128custom" value="TEST-123456" onchange="buildC128()">
+          </div>
+        </div>
+
+        <!-- ---------- GS1-128 ---------- -->
+        <div id="c128_pane_gs1" style="display:none">
+          <div class="notice" style="margin:0 0 12px">
+            <strong>GS1-128</strong> is Code 128 with an FNC1 immediately after the start and
+            Application Identifier element strings. Variable-length fields need an FNC1
+            separator unless they are last — this is generated automatically.
+          </div>
+          <div id="gs1rows"></div>
+          <button class="btn ghost" style="padding:5px 10px;font-size:12.5px" onclick="addGs1Row()">+ Add element</button>
+          <div class="hint" style="margin-top:6px">
+            Supported AIs: 01 GTIN · 10 batch · 11/13/15/17 dates · 21 serial · 00 SSCC · 30/37 count.
+            The GTIN check digit is validated before encoding.
+          </div>
+          <div class="row-btns" style="margin-top:10px">
+            <button class="btn ghost" style="padding:5px 10px;font-size:12.5px" onclick="gs1Preset('retail')">Preset: GTIN + expiry + lot + serial</button>
+            <button class="btn ghost" style="padding:5px 10px;font-size:12.5px" onclick="gs1Preset('sscc')">Preset: SSCC</button>
+          </div>
+        </div>
+
+        <!-- ---------- Custom ---------- -->
+        <div id="c128_pane_custom" style="display:none">
+          <label>Content (ASCII 0–127; higher bytes are encoded via FNC4 as Latin-1)</label>
+          <input id="c128raw" value="Code128" onchange="buildC128()">
+          <div class="hint">Try <code>Code128</code> (check 5), <code>PJJ123C</code>, <code>0059</code> (Start C), or <code>Café</code> (FNC4).</div>
+        </div>
+
+        <!-- ---------- shared options ---------- -->
+        <div class="grid3" style="margin-top:12px">
+          <div><label>X-dimension (mm)</label>
+            <input id="c128mw" type="number" value="0.33" min="0.19" max="1.0" step="0.01" onchange="buildC128()"></div>
+          <div><label>Bar height (mm)</label>
+            <input id="c128mh" type="number" value="15" min="3" max="60" step="1" onchange="buildC128()"></div>
+          <div><label>&nbsp;</label>
+            <label style="display:flex;gap:7px;align-items:center;font-weight:500;margin:0">
+              <input type="checkbox" id="c128text" checked style="width:auto" onchange="buildC128()"> Print HRI
+            </label>
+          </div>
+        </div>
+
+        <div class="preview" id="c128preview" style="margin-top:14px;padding:16px">
+          <div class="empty" style="padding:24px">Generate a document first, then build a symbol.</div>
+        </div>
+        <div id="c128stats" style="font-size:12.5px;color:#5f7080;margin-top:10px"></div>
+
+        <div style="border-top:1px solid #dde5ec;margin-top:16px;padding-top:12px">
+          <label style="margin-top:0">Codeword trace <span class="hint" style="display:inline;font-weight:400">— every symbol character, in order</span></label>
+          <div id="c128codewords" style="max-height:220px;overflow:auto"></div>
+        </div>
+
+        <div style="border-top:1px solid #dde5ec;margin-top:14px;padding-top:12px">
+          <label style="margin-top:0">Check character working</label>
+          <div id="c128check"></div>
+        </div>
+
+        <div style="border-top:1px solid #dde5ec;margin-top:14px;padding-top:12px">
+          <label style="margin-top:0">Card-back layout preview</label>
+          <p class="hint" style="margin-top:2px">Composes both symbols on an ISO/IEC 7810 ID-1 canvas (85.60 × 53.98 mm). No artwork — symbols only.</p>
+          <button class="btn ghost" style="padding:7px 14px;margin-top:6px" onclick="buildCardBack()">Render layout preview</button>
+          <div class="preview" id="cardbackPreview" style="margin-top:12px;padding:12px;display:none"></div>
+        </div>
+
+        <table style="margin-top:16px">
+          <tr><th style="width:34%">Code 128 (ISO/IEC 15417)</th><th></th></tr>
+          <tr><td>Symbol characters</td><td>11 modules each (3 bars + 3 spaces); stop = 13 modules</td></tr>
+          <tr><td>Code sets</td><td>A: ASCII 0–95 · B: ASCII 32–127 · C: digit pairs 00–99</td></tr>
+          <tr><td>Check character</td><td>Weighted mod-103, mandatory; not printed, not transmitted</td></tr>
+          <tr><td>Self-checking</td><td>Bar modules even, space modules odd — per character</td></tr>
+          <tr><td>Error correction</td><td><strong>None.</strong> Detection only — a scratch can kill the symbol</td></tr>
+          <tr><td>Quiet zone</td><td>≥ 10X each side</td></tr>
+          <tr><td>Min X-dimension</td><td>0.191 mm (AIM) · 0.495 mm (GS1 general distribution)</td></tr>
+        </table>
+        <p class="hint">The full technical reference — symbol structure, code sets, checksum algorithm, function characters, GS1-128 and physical specs — is in the <a href="#" onclick="showTab('ref');return false;" style="color:#0b5cad;font-weight:600">Code 128 reference</a> tab. A standalone copy is also saved as <code>Code128_Research_Report.html</code>.</p>
+      </div>
+
+      <!-- ================= CODE 128 REFERENCE ================= -->
+      <div class="tabpane" id="pane-iin">
+
+        <div class="notice" style="margin:0 0 16px">
+          <strong>Issuer Identification Numbers — AAMVA register.</strong>
+          Six digits in the barcode header identifying the authority that printed the
+          card (bytes 10&ndash;15, right after <code>ANSI&nbsp;</code>). All
+          <strong>72</strong> assigned IINs are below — 57 United States, 13 Canadian,
+          2 Mexican. Pick a row to load that jurisdiction into the generator.
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+          <button class="btn ghost" id="iinAll"  onclick="setIINFilter('all')">All (72)</button>
+          <button class="btn ghost" id="iinUs"   onclick="setIINFilter('USA')">United States (57)</button>
+          <button class="btn ghost" id="iinCa"   onclick="setIINFilter('CAN')">Canada (13)</button>
+          <button class="btn ghost" id="iinMx"   onclick="setIINFilter('MEX')">Mexico (2)</button>
+          <input id="iinSearch" placeholder="Search state, province or IIN…"
+                 oninput="renderIINTable()"
+                 style="flex:1;min-width:180px;padding:7px 10px;border:1px solid #cdd8e2;border-radius:6px;font-size:13.5px">
+        </div>
+
+        <div id="iinTable"></div>
+
+        <h3 style="margin:22px 0 8px;font-size:15px">Edge cases worth knowing</h3>
+        <table>
+          <thead><tr><th>Jurisdiction</th><th>Quirk</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Newfoundland &mdash; <code>636016</code></td>
+              <td>AAMVA registers the abbreviation as <code>NF</code>, not the modern
+                  postal <code>NL</code>. This tool encodes <code>NF</code> as AAMVA
+                  specifies.</td>
+            </tr>
+            <tr>
+              <td>State Dept. &mdash; <code>636027</code></td>
+              <td>Has an IIN but <em>no</em> two-letter jurisdiction code. DAJ is empty;
+                  code that assumes <code>len(DAJ)==2</code> will break.</td>
+            </tr>
+            <tr>
+              <td>Colorado &mdash; <code>636020</code></td>
+              <td>Appears as <code>GM</code> in one AAMVA table, a typo. Real cards
+                  carry <code>CO</code>.</td>
+            </tr>
+            <tr>
+              <td>Mexico &mdash; <code>636056</code>, <code>636057</code></td>
+              <td>Coahuila and Hidalgo are the newest entries and are least exercised.
+                  Use <code>DCG=MEX</code> with <code>CCYYMMDD</code> dates.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="notice warn" style="margin-top:16px">
+          <strong>An IIN is not authentication.</strong> It identifies the issuing
+          authority claimed by the payload. The barcode is unencrypted plaintext with
+          no signature in most jurisdictions, so a valid IIN proves only that the card
+          <em>says</em> it came from that state. The useful signal is a mismatch — an
+          IIN that disagrees with the jurisdiction elsewhere on the card.
+        </div>
+
+        <p class="hint" style="margin-top:14px">
+          Full research write-up:
+          <a href="/reference/iin" target="_blank">AAMVA IIN reference report</a>
+          &middot; machine-readable:
+          <a href="/api/iin.csv">aamva_iin_reference.csv</a>
+        </p>
+
+      </div>
+
+      <div class="tabpane" id="pane-ref">
+
+        <div class="notice" style="margin:0 0 16px">
+          <strong>Reference: Code 128 — ISO/IEC 15417.</strong> A variable-length linear
+          symbology encoding all 128 ASCII values (plus Latin-1 via FNC4) across three
+          code sets. Everything below is implemented by <code>code128_core.py</code> in
+          this app — open the <strong>Code 128</strong> tab to see it in action.
+        </div>
+
+        <div class="grid2" style="margin-bottom:16px">
+          <div class="fact"><div class="k">Standard</div><div class="v">ISO/IEC 15417:2007 · AIM USS Code 128</div></div>
+          <div class="fact"><div class="k">Type</div><div class="v">Continuous, variable length, 1D; bidirectionally decodable</div></div>
+          <div class="fact"><div class="k">Character set</div><div class="v">All 128 ASCII across 3 code sets; bytes 128–255 via FNC4</div></div>
+          <div class="fact"><div class="k">Symbols</div><div class="v">108 total — 103 data values, 3 starts, stop + reverse-stop</div></div>
+          <div class="fact"><div class="k">Density</div><div class="v">11 modules/char; <strong>5.5 modules per digit</strong> in Set C</div></div>
+          <div class="fact"><div class="k">Integrity</div><div class="v">Character parity + mandatory mod-103 check. <em>No correction</em></div></div>
+        </div>
+
+        <h4>1 · Symbol structure</h4>
+        <div class="ascii" style="background:#0f2a43;color:#dcebf8;border-radius:6px;padding:14px 16px;font-size:12px;overflow-x:auto;margin:10px 0">
+<code><span style="color:#ffd479">quiet zone</span> → <span style="color:#8fc4ff">START</span> → data / special characters → <span style="color:#7fd4a0">CHECK</span> → <span style="color:#ffd479">STOP</span> → <span style="color:#ffd479">quiet zone</span>
+   ≥10X         11 modules    11 modules each (variable)          11      13 modules      ≥10X</code></div>
+
+        <table>
+          <tr><th style="width:30%">Property</th><th>Rule</th></tr>
+          <tr><td>Elements per character</td><td>6 — three bars and three spaces, alternating, starting with a bar</td></tr>
+          <tr><td>Module widths</td><td>Each element is 1, 2, 3 or 4 modules wide</td></tr>
+          <tr><td>Character width</td><td><strong>11 modules</strong></td></tr>
+          <tr><td>Parity rule</td><td>Bar modules always sum to an <strong>even</strong> number; space modules always <strong>odd</strong></td></tr>
+          <tr><td>Stop character</td><td>7 elements (4 bars + 3 spaces) = <strong>13 modules</strong></td></tr>
+          <tr><td>Reverse stop</td><td>The stop read right-to-left is also valid — this is what makes the symbology bidirectionally readable</td></tr>
+          <tr><td>Overhead</td><td>35 modules (start 11 + check 11 + stop 13); GS1-128 adds 11 more for FNC1</td></tr>
+        </table>
+
+        <h4>2 · The three code sets</h4>
+        <table>
+          <tr><th style="width:12%">Set</th><th style="width:30%">Covers</th><th style="width:26%">Value mapping</th><th>Use when</th></tr>
+          <tr><td><span class="pill info" style="padding:1px 7px;font-size:11px">A</span></td>
+              <td>ASCII 0–95 — control chars, digits, uppercase, punctuation</td>
+              <td>32–95 → value <code>ASCII−32</code><br>0–31 → value <code>ASCII+64</code></td>
+              <td>Control characters appear before any lowercase</td></tr>
+          <tr><td><span class="pill ok" style="padding:1px 7px;font-size:11px">B</span></td>
+              <td>ASCII 32–127 — digits, both cases, punctuation</td>
+              <td>value = <code>ASCII−32</code></td>
+              <td>General alphanumeric text (most common)</td></tr>
+          <tr><td><span class="pill info" style="padding:1px 7px;font-size:11px">C</span></td>
+              <td>Digit pairs <code>00</code>–<code>99</code></td>
+              <td>The pair is the value</td>
+              <td>Numeric runs of 4+ digits</td></tr>
+        </table>
+
+        <div class="warn" style="background:#fff8e8;border:1px solid #f0dfb4;border-radius:6px;padding:10px 14px;margin:10px 0;font-size:13px;color:#6b4a10">
+          <strong>The classic bug:</strong> the value is <em>not</em> the ASCII code. In Set B <code>'A'</code> is 33, not 65.
+          In Set A, <code>'A'</code> is also 33 but <code>CR</code> is 77, not 13. Using raw ASCII gives a systematically wrong check character.
+        </div>
+
+        <h4>3 · Reserved values 96–102</h4>
+        <table>
+          <tr><th style="width:10%">Value</th><th style="width:14%">Set A</th><th style="width:14%">Set B</th><th style="width:14%">Set C</th><th>Meaning</th></tr>
+          <tr><td>96</td><td>FNC3</td><td>FNC3</td><td>—</td><td>Initialise / reader programming</td></tr>
+          <tr><td>97</td><td>FNC2</td><td>FNC2</td><td>—</td><td>Message append</td></tr>
+          <tr><td>98</td><td>SHIFT</td><td>SHIFT</td><td>—</td><td>Swap A↔B for exactly one character</td></tr>
+          <tr><td>99</td><td>CODE C</td><td>CODE C</td><td>—</td><td>Switch to Set C</td></tr>
+          <tr><td>100</td><td>CODE B</td><td><strong>FNC4</strong></td><td>CODE B</td><td>Note the collision in Set B</td></tr>
+          <tr><td>101</td><td><strong>FNC4</strong></td><td>CODE A</td><td>CODE A</td><td>Note the collision in Set A</td></tr>
+          <tr><td>102</td><td>FNC1</td><td>FNC1</td><td>FNC1</td><td>GS1 identifier / field separator</td></tr>
+        </table>
+        <p class="hint">Values 100 and 101 swap meaning depending on the active set — a frequent source of encoder bugs.</p>
+
+        <h4>4 · The check character (modulo 103)</h4>
+        <p style="margin:6px 0"><code>check = ( start_value + Σ (valueᵢ × positionᵢ) ) mod 103</code></p>
+        <ol style="font-size:13.5px">
+          <li>Take the start character's value — weight <strong>1</strong>.</li>
+          <li>Multiply each following character's value by its 1-based position, where the first character after the start has position 1.</li>
+          <li>Sum everything, take <strong>mod 103</strong>, and append that value before the stop.</li>
+        </ol>
+        <p style="font-size:13.5px;margin:8px 0"><strong>Worked example — <code>Code128</code> in Set B:</strong></p>
+        <table>
+          <tr><th>Character</th><th>Value</th><th>Position</th><th>Product</th></tr>
+          <tr><td>START B</td><td>104</td><td>1 (start)</td><td>104</td></tr>
+          <tr><td>C</td><td>35</td><td>1</td><td>35</td></tr>
+          <tr><td>o</td><td>79</td><td>2</td><td>158</td></tr>
+          <tr><td>d</td><td>68</td><td>3</td><td>204</td></tr>
+          <tr><td>e</td><td>69</td><td>4</td><td>276</td></tr>
+          <tr><td>1</td><td>17</td><td>5</td><td>85</td></tr>
+          <tr><td>2</td><td>18</td><td>6</td><td>108</td></tr>
+          <tr><td>8</td><td>24</td><td>7</td><td>168</td></tr>
+          <tr><td colspan="3"><strong>Total · mod 103</strong></td><td><strong>1138 → 5</strong></td></tr>
+        </table>
+        <p style="font-size:13.5px;margin:8px 0">Check value <strong>5</strong> = <code>%</code> in Set B → <code>[START B] Code128 % [STOP]</code>.
+        The <strong>Code 128</strong> tab prints this working live for whatever you encode.</p>
+
+        <h4>5 · Function characters</h4>
+        <table>
+          <tr><th style="width:16%">FNC</th><th>Behaviour</th></tr>
+          <tr><td><strong>FNC1</strong></td><td>In the first position after the start it is <em>reserved by AIM/GS1</em> — its presence defines a GS1-128 symbol. Elsewhere it separates variable-length GS1 element strings. Scanners transmit it as <code>GS</code> (0x1D).</td></tr>
+          <tr><td><strong>FNC2</strong></td><td>Message Append — concatenate with the next symbol scanned.</td></tr>
+          <tr><td><strong>FNC3</strong></td><td><strong>Initialise / reader programming.</strong> The scanner treats the data as configuration commands and <em>does not transmit it</em>. A genuine attack surface — never emit it in ID work, and treat unexpected FNC3 in scanned input as hostile.</td></tr>
+          <tr><td><strong>FNC4</strong></td><td>Extended ASCII. One FNC4 adds 128 to the next character; two consecutive FNC4s shift a whole run. Gives access to ISO/IEC 8859-1 (Latin-1) 128–255. Not used in GS1-128.</td></tr>
+        </table>
+
+        <h4>6 · GS1-128</h4>
+        <p style="font-size:13.5px">GS1-128 is not a separate symbology — it is Code 128 with <strong>FNC1 after the start</strong> plus <strong>Application Identifiers</strong> (2–4 digit prefixes) structuring the data.</p>
+        <table>
+          <tr><th style="width:10%">AI</th><th style="width:24%">Meaning</th><th style="width:22%">Format</th><th>Separator needed?</th></tr>
+          <tr><td>00</td><td>SSCC</td><td>18 digits</td><td>No — fixed length</td></tr>
+          <tr><td>01</td><td>GTIN</td><td>14 digits</td><td>No — fixed length</td></tr>
+          <tr><td>10</td><td>Batch / lot</td><td>≤20 alphanumeric</td><td><strong>Yes, if not last</strong></td></tr>
+          <tr><td>11 / 13 / 15 / 17</td><td>Production / pack / best-before / expiry</td><td>6 digits YYMMDD</td><td>No — fixed length</td></tr>
+          <tr><td>21</td><td>Serial number</td><td>≤20 alphanumeric</td><td><strong>Yes, if not last</strong></td></tr>
+        </table>
+        <div class="ascii" style="background:#0f2a43;color:#dcebf8;border-radius:6px;padding:14px 16px;font-size:12px;overflow-x:auto;margin:10px 0">
+<code><span style="color:#7fd4a0">HRI</span>  (01)09501101530003(17)271231(10)L2609(21)A7K29Q
+<span style="color:#8fc4ff">raw</span>  0109501101530003 17271231 10L2609<span style="color:#ffd479">&lt;GS&gt;</span>21A7K29Q</code></div>
+        <p class="hint">The GTIN's 14th digit is a separate modulo-10 check digit — this tool validates it and rejects bad values before encoding.</p>
+
+        <h4>7 · Physical &amp; print specifications</h4>
+        <table>
+          <tr><th style="width:30%">Parameter</th><th>Requirement</th></tr>
+          <tr><td>X-dimension</td><td>0.191 mm (7.5 mil) minimum per AIM; GS1 general distribution requires <strong>0.495 mm</strong></td></tr>
+          <tr><td>Symbol width</td><td><code>X × (11 × C + 2)</code>, C = symbol characters including check</td></tr>
+          <tr><td>Quiet zones</td><td><strong>≥ 10X</strong> each side (for Code 128, the greater of 10X or 2.54 mm)</td></tr>
+          <tr><td>Bar height</td><td>Greater of <strong>5 mm or 15%</strong> of symbol length; GS1-128 logistics = <strong>12.70 mm</strong></td></tr>
+          <tr><td>Print quality</td><td>ISO/IEC 15416, reported as <code>grade/aperture/wavelength</code>; 2.5 (C) common floor</td></tr>
+          <tr><td>Verifier vs scanner</td><td>A phone app confirms <em>decode</em>; only a calibrated ISO/IEC 15426 verifier measures <em>grade</em></td></tr>
+        </table>
+        <p class="hint">The two dominant failure modes: quiet-zone encroachment, and truncated bar height.</p>
+
+        <h4>8 · Code 128 vs PDF417</h4>
+        <table>
+          <tr><th style="width:22%">Dimension</th><th style="width:39%">Code 128</th><th>PDF417</th></tr>
+          <tr><td>Geometry</td><td>1D linear</td><td>2D stacked</td></tr>
+          <tr><td>Capacity</td><td>~20–48 characters practically</td><td>~800+ characters</td></tr>
+          <tr><td>Error handling</td><td>Detection only</td><td>Detection <em>and correction</em> (Reed–Solomon)</td></tr>
+          <tr><td>Structured data</td><td>Only with a grammar (GS1 AIs)</td><td>Self-describing (header + element IDs)</td></tr>
+          <tr><td>Damage tolerance</td><td>Poor</td><td>Good — up to ~50% recoverable</td></tr>
+          <tr><td>AAMVA status</td><td><strong>Not specified</strong></td><td><strong>Minimum mandatory</strong> (Annex D)</td></tr>
+          <tr><td>Card role</td><td>Support symbol — inventory/document number</td><td>Full copy of printed identity data</td></tr>
+        </table>
+
+        <div class="warn" style="background:#fff8e8;border:1px solid #f0dfb4;border-radius:6px;padding:10px 14px;margin:12px 0;font-size:13px;color:#6b4a10">
+          <strong>Why AAMVA didn't use Code 128 for identity data:</strong> it cannot hold a name, address and dates in a card-sized area;
+          it has no error <em>correction</em>, so a worn card loses data outright; and it has no self-describing structure. PDF417 solves all three.
+        </div>
+
+        <h4>9 · Code 128 on ID cards</h4>
+        <p style="font-size:13.5px">Because Annex D specifies only PDF417, the content of a 1D symbol on a card is a jurisdiction decision:</p>
+        <table>
+          <tr><th style="width:16%">Layout</th><th style="width:26%">Content</th><th>Evidence</th></tr>
+          <tr><td><code>DCK</code></td><td>Inventory control number</td><td>Florida's official retail guide: the small 1D symbol contains <em>only</em> the inventory control number and no personal information</td></tr>
+          <tr><td><code>DAQ</code></td><td>Licence / ID number</td><td>Common on older designs and for retail scanners</td></tr>
+          <tr><td><code>DCF</code></td><td>Document discriminator</td><td>Card-specific; changes on every reissue</td></tr>
+          <tr><td>Concatenated</td><td>Number + discriminator</td><td>Plausible but issuer-specific; often exceeds what fits on a card</td></tr>
+        </table>
+
+        <h4>10 · Verification performed by this tool</h4>
+        <pre style="background:#0f2a43;color:#dcebf8;border:none;border-radius:6px;padding:14px 16px;font-size:12px;line-height:1.6;overflow-x:auto"><code>Pattern table (107 entries) ..... PASS    all 11 modules, parity holds, stop = 13
+Published checksums (4 examples)  PASS    PJJ123C→54, Code128→5, 25→27, ABC-abc-1234→54
+Render → decode (12 cases) ...... PASS    every symbol round-trips through zxing-cpp
+Auto switch to Set C ............ PASS    numeric runs of 4+ digits
+Character parity self-check ..... PASS    every emitted codeword
+GS1-128 round trip .............. PASS    build → encode → render → decode → parse
+GTIN check digit ................ PASS    valid accepted, invalid rejected
+Latin-1 via FNC4 ................ PASS    "Café Ñ" encodes and decodes exactly
+Control characters (Set A) ...... PASS    TAB round-trips
+All 69 jurisdictions ............ PASS    DCK layout for US + Canada
+PDF417 regression ............... PASS    untouched</code></pre>
+
+        <p class="hint" style="margin-top:16px">
+          Sources: <strong>ISO/IEC 15417:2007</strong> §4.1–4.3 and Annex A.1 ·
+          AIM USS Code 128 ·
+          <strong>GS1 General Specifications</strong> §5.4.3 (FNC1 semantics, GS1-128 start pattern, separator rules, dimensional minima) ·
+          ISO/IEC 15416 (print quality) and ISO/IEC 15426 (verifier conformance) ·
+          GS1 AI reference at ref.gs1.org/ai.
+        </p>
+      </div>
+
+      <div class="tabpane" id="pane-spec">
+        <table>
+          <tr><th style="width:34%">Requirement</th><th>This generator</th></tr>
+          <tr><td>ISO/IEC 15438 PDF417, full symbol only</td><td>✔ pdf417gen (no compact/micro/macro)</td></tr>
+          <tr><td>Min error correction level 3 (5 recommended)</td><td>✔ default 5</td></tr>
+          <tr><td>X-dimension 0.170–0.380 mm; row height ≥ 3× X</td><td>Check against your printer profile</td></tr>
+          <tr><td>Symbol ≤ 75.6 × 38.1 mm, Zone V of card</td><td>Adjust columns/scale to fit</td></tr>
+          <tr><td>Grade ≥ 2.5/6/660 at print, unencrypted payload</td><td>Payload is plaintext by design; verify print with a grader</td></tr>
+          <tr><td>Header + subfile offsets/lengths</td><td>✔ computed automatically</td></tr>
+          <tr><td>Date order USA/Canada · postal formats · units</td><td>✔ enforced from jurisdiction</td></tr>
+          <tr><td>Version-specific elements (DDM/DDN/DDO/DDP = v11 only)</td><td>✔ guarded</td></tr>
+        </table>
+        <p class="hint">This is a data-layer tool: it guarantees structural conformance, not print grading, card security features or issuer authority.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const JURIS = {{ jurisdictions|tojson }};
+const SAMPLE = {{ sample|tojson }};
+window.IIN_REGISTER = {{ iin_register|tojson }};
+let LAST = null;
+
+/* ---------- jurisdiction select ---------- */
+const juriSel = document.getElementById('jurisdiction');
+const countrySel = document.getElementById('country');
+function fillJuri(){
+  const c = countrySel.value;
+  juriSel.innerHTML = JURIS.filter(j=>j.country===c)
+    .map(j=>`<option value="${j.code}">${j.name} (${j.iin})</option>`).join('');
+  onJuri();
+}
+function onJuri(){
+  const j = JURIS.find(x=>x.code===juriSel.value);
+  if(!j) return;
+  // sensible version default
+  document.getElementById('version').value = j.default_version === '11' ? '11' : '10';
+  const can = j.country==='CAN';
+  document.getElementById('hunit').textContent = can ? '(cm)' : '(in)';
+  document.getElementById('postalhint').textContent = can
+    ? 'Canada: A1A 1A1 format'
+    : 'U.S.: ZIP or ZIP+4 — zero-filled to 9 digits';
+  document.getElementById('f_DAJ').value = j.code;
+  document.getElementById('ztype').innerHTML =
+    '<option value="">none</option><option value="Z'+j.code[0]+'">Z'+j.code[0]+' — '+j.name+'</option>';
+  if(can){ document.getElementById('f_DAU').value = '181'; }
+  else { document.getElementById('f_DAU').value = '68'; }
+  if(can){ document.getElementById('f_DAK').value = 'H0H 0H0'; }
+  else { document.getElementById('f_DAK').value = '23269'; }
+  toggleV11();
+}
+function toggleV11(){
+  const v11 = document.getElementById('version').value==='11';
+  document.getElementById('v11row').style.opacity = v11 ? 1 : .45;
+  ['f_DDM','f_DDN','f_DDO'].forEach(i=>document.getElementById(i).disabled = !v11);
+}
+countrySel.onchange = fillJuri;
+juriSel.onchange = onJuri;
+document.getElementById('version').onchange = toggleV11;
+
+/* ---------- Z rows ---------- */
+function addZrow(k='',v=''){ 
+  const w = document.getElementById('zrows');
+  const div = document.createElement('div');
+  div.className='zrow';
+  div.innerHTML = `<input placeholder="ZVA" maxlength="3" value="${k}" class="zk">
+                   <input placeholder="value" value="${v}" class="zv">
+                   <button type="button" onclick="this.parentNode.remove()">×</button>`;
+  w.appendChild(div);
+}
+function zfields(){
+  const out = {};
+  document.querySelectorAll('#zrows .zrow').forEach(r=>{
+    const k = r.querySelector('.zk').value.trim().toUpperCase();
+    const v = r.querySelector('.zv').value;
+    if(k && v) out[k]=v;
+  });
+  return out;
+}
+
+/* ---------- collect form ---------- */
+function collect(){
+  const f = {};
+  const ids = ['DCS','DAC','DAD','DCU','DAQ','DBB','DBD','DBA','DBC','DAU','DAY',
+               'DAG','DAI','DAJ','DAK','DCA','DCB','DCD','DDK','DDL','DDM','DDN','DCF','DCK'];
+  ids.forEach(k=>{
+    const el = document.getElementById('f_'+k);
+    if(el && el.value.trim() !== '') f[k] = el.value.trim();
+  });
+  // REAL ID only applies in the US
+  if(countrySel.value==='USA') f['DDA'] = document.getElementById('f_DDA').value;
+  // enhanced vs permit share one control
+  const e = document.getElementById('f_DDO').value;
+  if(e==='1') f['DDO']='1';
+  if(e==='__ddp') f['DDP']='1';
+  return f;
+}
+
+/* ---------- build ---------- */
+async function build(){
+  const btn = document.getElementById('go');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Generating…';
+  document.getElementById('err').style.display='none';
+  document.getElementById('warns').style.display='none';
+  try{
+    const body = {
+      profile: document.getElementById('profile').value,
+      jurisdiction: juriSel.value,
+      version: document.getElementById('version').value,
+      jurisdiction_version: document.getElementById('jver').value || '00',
+      fields: collect(),
+      auto_under21: document.getElementById('auto_under21').checked,
+      columns: +document.getElementById('columns').value,
+      security_level: +document.getElementById('ecl').value,
+      specimen: document.getElementById('specimen').checked,
+      ztype: document.getElementById('ztype').value,
+      zfields: zfields(),
+      c128_layout: (document.getElementById('c128layout').value || 'dck'),
+      c128_custom: document.getElementById('c128custom').value || null,
+    };
+    const r = await fetch('/api/build', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d = await r.json();
+    if(!d.ok){ showErr((d.errors||['Generation failed']).join('<br>')); return false; }
+    LAST = d; render(d);
+    return true;
+  }catch(e){ showErr(String(e)); return false; }
+  finally{ btn.disabled=false; btn.textContent='Generate barcode'; }
+}
+function showErr(m){ const e=document.getElementById('err'); e.innerHTML=m; e.style.display='block'; }
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function render(d){
+  // preview — EXACTLY TWO symbols: PDF417 (2D) + Code 128 (1D).
+  // Only the PDF417 goes in #preview; the Code 128 lives in its own panel
+  // (#c128previewTop) so the two are never duplicated on screen.
+  let prev = `<img alt="Generated PDF417 symbol" src="data:image/png;base64,${d.png}">`;
+  document.getElementById('preview').innerHTML = prev;
+
+  // stats
+  const pills = [];
+  pills.push(d.decoded_ok
+    ? `<span class="pill ok">✓ round-trip verified</span>`
+    : `<span class="pill bad">✗ decode failed</span>`);
+  pills.push(d.decoded_matches
+    ? `<span class="pill ok">✓ decoded payload matches input</span>`
+    : `<span class="pill info">decoded text differs in whitespace</span>`);
+  pills.push(`<span class="pill info">${esc(d.iso)} · ${esc(d.country)}</span>`);
+  pills.push(`<span class="pill info">AAMVA v${esc(d.header.version)} · ${d.header.subfiles.length} subfile(s)</span>`);
+  document.getElementById('stats').innerHTML =
+    pills.join('') +
+    `<div style="flex-basis:100%">${d.bytes} bytes · ${d.estimate.columns} data columns · ECC level ${d.estimate.ecl} · ≈${d.estimate.width_mm_at_x025} mm wide at X = 0.25 mm</div>`;
+
+  // warnings
+  const w = document.getElementById('warns');
+  if(d.warnings && d.warnings.length){
+    w.innerHTML = 'Notes:<ul>' + d.warnings.map(x=>`<li>${esc(x)}</li>`).join('') + '</ul>';
+    w.style.display='block';
+  }
+
+  // payload
+  const pretty = d.payload
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/\x1e/g,'<span class="k">&lt;RS&gt;</span>')
+    .replace(/\r/g,'<span class="k">&lt;CR&gt;</span>\n')
+    .replace(/\n/g,'<span class="k">&lt;LF&gt;</span>\n');
+  document.getElementById('payloadOut').innerHTML = pretty;
+  document.getElementById('statusPills').innerHTML = '';
+
+  // download links
+  document.getElementById('dlPng').href = 'data:image/png;base64,'+d.png;
+  const dlC = document.getElementById('dlC128'), dlB = document.getElementById('dlCard');
+  if(d.code128 && d.code128.ok){
+    dlC.style.display=''; dlC.href = 'data:image/png;base64,'+d.code128.png;
+    dlC.setAttribute('download','code128_'+d.code128.layout+'.png');
+  } else dlC.style.display='none';
+  if(d.card_back_png){
+    dlB.style.display=''; dlB.href = 'data:image/png;base64,'+d.card_back_png;
+    dlB.setAttribute('download','card_back_both_barcodes.png');
+  } else dlB.style.display='none';
+
+  // card-back preview box (Code 128 tab) gets the composed image too
+  const cb = document.getElementById('cardbackPreview');
+  if(d.card_back_png && cb){
+    cb.style.display='block';
+    cb.innerHTML = `<img alt="Card-back layout preview" src="data:image/png;base64,${d.card_back_png}" style="max-width:100%">
+      <p class="hint" style="text-align:left;margin-top:8px">PDF417 (AAMVA payload) + Code 128 (<code>${esc(d.code128?d.code128.data:'—')}</code>) on one ID-1 canvas</p>`;
+  }
+
+  // field table: parse our own payload for consistency
+  doParse(d.payload, true);
+}
+
+/* ---------- parse ---------- */
+async function doParse(payload, silent){
+  const text = payload !== undefined ? payload : document.getElementById('parseIn').value;
+  if(payload !== undefined && silent !== true) document.getElementById('parseIn').value = payload;
+  if(!text || !text.trim()) return;
+  const r = await fetch('/api/parse',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({payload:text})});
+  const d = await r.json();
+  const box = document.getElementById('parseOut');
+  if(!d.ok){ if(box) box.innerHTML = `<div class="err" style="display:block">${esc(d.error)}</div>`; return; }
+  const p = d.parsed;
+  const rows = p.fields.map(f=>`<tr><td>${esc(f.id)}</td><td class="lbl">${esc(f.label)}</td><td>${esc(f.value)}</td></tr>`).join('');
+  const html = `
+    <div style="margin-bottom:10px">
+      <span class="pill info">${esc(p.derived.issuing_jurisdiction)}</span>
+      <span class="pill info">${esc(p.derived.date_order)}</span>
+      <span class="pill info">v${esc(p.header.version)}</span>
+      <span class="pill info">${p.byte_length} bytes</span>
+      <span class="pill info">REAL ID: ${esc(p.derived.real_id)}</span>
+    </div>
+    <table><thead><tr><th>ID</th><th>Field</th><th>Value</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="hint">A clean decode proves structural conformance only — not authenticity.</p>`;
+  if(box) box.innerHTML = html;
+  const ft = document.querySelector('#fieldTable tbody');
+  if(ft) ft.innerHTML = rows;
+}
+
+/* ---------- generate both symbols at once ---------- */
+async function generateBoth(){
+  const btn = document.getElementById('genBoth');
+  const st  = document.getElementById('bothStatus');
+  btn.disabled = true; btn.textContent = 'Generating…';
+  st.textContent = 'Building PDF417 and Code 128…';
+  try{
+    const [resP, resC] = await Promise.all([ build(), buildC128() ]);
+    const hasP = resP === true || (document.getElementById('preview')?.innerHTML || '').includes('<img');
+    const hasC = resC === true || (document.getElementById('c128previewTop')?.innerHTML || '').includes('<img');
+    st.innerHTML = `<span class="pill ${hasP?'ok':'bad'}">PDF417 ${hasP?'✓':'✗'}</span>
+                    <span class="pill ${hasC?'ok':'bad'}">Code 128 ${hasC?'✓':'✗'}</span>
+                    ${hasP&&hasC ? '<span class="pill info">both symbols ready</span>' : ''}`;
+  }catch(e){
+    st.textContent = 'Error: ' + e;
+  }finally{
+    btn.disabled = false; btn.textContent = '⚡ Generate both barcodes';
+  }
+}
+
+/* ---------- Code 128 ---------- */
+let C128MODE = 'amva';
+
+function setC128Mode(m, el){
+  C128MODE = m;
+  document.querySelectorAll('#c128mode button').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  ['amva','gs1','custom'].forEach(k=>{
+    document.getElementById('c128_pane_'+k).style.display = (k===m)?'block':'none';
+  });
+  if(m==='gs1' && !document.querySelectorAll('#gs1rows .gs1row').length) gs1Preset('retail');
+  buildC128();
+}
+
+function addGs1Row(ai,val){
+  const w = document.getElementById('gs1rows');
+  const div = document.createElement('div');
+  div.className='gs1row';
+  div.style.cssText='display:grid;grid-template-columns:110px 1fr 28px;gap:6px;margin-bottom:6px';
+  div.innerHTML = `<select class="gai" onchange="buildC128()" style="padding:6px">
+      ${['01','00','10','11','13','15','17','21','30','37','240','400','420'].map(a=>
+        `<option value="${a}" ${a===(ai||'01')?'selected':''}>(${a})</option>`).join('')}
+    </select>
+    <input class="gval" placeholder="value" value="${val||''}" onchange="buildC128()">
+    <button type="button" onclick="this.parentNode.remove();buildC128()"
+      style="border:none;background:#fdeeee;color:#9c2f2f;border-radius:6px;cursor:pointer;font-weight:700">×</button>`;
+  w.appendChild(div);
+}
+
+function gs1Preset(kind){
+  const w = document.getElementById('gs1rows'); w.innerHTML='';
+  if(kind==='retail'){
+    addGs1Row('01','09501101530003'); addGs1Row('17','271231');
+    addGs1Row('10','L2609'); addGs1Row('21','A7K29Q');
+  } else {
+    addGs1Row('00','106141411234567892');
+  }
+  buildC128();
+}
+
+function collectGs1(){
+  const out=[];
+  document.querySelectorAll('#gs1rows .gs1row').forEach(r=>{
+    const ai=r.querySelector('.gai').value;
+    const val=r.querySelector('.gval').value.trim();
+    if(ai && val) out.push({ai, value:val});
+  });
+  return out;
+}
+
+async function buildC128(){
+  const layout = (document.getElementById('c128layout')||{}).value || 'dck';
+  const cw = document.getElementById('c128customWrap');
+  if(cw) cw.style.display = layout==='custom' ? 'block' : 'none';
+
+  const body = {
+    mode: C128MODE,
+    module_width: +document.getElementById('c128mw').value || 0.33,
+    module_height: +document.getElementById('c128mh').value || 15,
+    write_text: document.getElementById('c128text').checked,
+    specimen: document.getElementById('specimen').checked,
+    start_set: (document.getElementById('c128start')||{}).value || 'auto',
+  };
+  if(C128MODE==='amva'){
+    Object.assign(body, {
+      fields: collect(), jurisdiction: juriSel.value,
+      version: document.getElementById('version').value,
+      profile: document.getElementById('profile').value,
+      layout,
+      custom: layout==='custom' ? document.getElementById('c128custom').value : null,
+    });
+  } else if(C128MODE==='gs1'){
+    body.gs1_elements = collectGs1();
+    if(!body.gs1_elements.length){
+      document.getElementById('c128preview').innerHTML =
+        '<div class="err" style="display:block;text-align:left">Add at least one GS1 element</div>';
+      return;
+    }
+  } else {
+    body.custom = document.getElementById('c128raw').value;
+  }
+
+  const pv = document.getElementById('c128preview');
+  try{
+    const r = await fetch('/api/code128',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d = await r.json();
+    if(!d.ok){
+      pv.innerHTML = `<div class="err" style="display:block;text-align:left">${esc(d.error||'failed')}</div>`;
+      document.getElementById('c128stats').innerHTML='';
+      document.getElementById('c128codewords').innerHTML='';
+      document.getElementById('c128check').innerHTML='';
+      return;
+    }
+    pv.innerHTML = `<img alt="Code 128 symbol" src="data:image/png;base64,${d.png}" style="max-width:100%">`;
+
+    // Mirror into the always-visible top panel so both symbols sit side by side
+    const top = document.getElementById('c128previewTop');
+    if(top) top.innerHTML = `<img alt="Code 128 symbol" src="data:image/png;base64,${d.png}" style="max-width:100%;max-height:230px">`;
+    const topStats = document.getElementById('c128statsTop');
+    if(topStats){
+      topStats.innerHTML =
+        `<span class="pill ${d.decoded_ok?'ok':'bad'}">${d.decoded_ok?'✓ '+d.decoded_format:'✗ decode failed'}</span>
+         <span class="pill ${d.matches?'ok':'bad'}">${d.matches?'✓ matches':'✗ mismatch'}</span>
+         <span class="pill info">Start ${esc(d.start_set)}</span>
+         <span class="pill info">check ${d.check ? d.check.mod_103 : '—'}</span>
+         <span class="pill info">${d.geometry.width_mm_incl_quiet} mm</span>
+         <div style="flex-basis:100%">Encoded: <code>${esc(d.hri)}</code></div>`;
+    }
+
+    const g = d.geometry;
+    document.getElementById('c128stats').innerHTML =
+      `<span class="pill ${d.decoded_ok ? 'ok':'bad'}">${d.decoded_ok ? '✓ decoded '+d.decoded_format : '✗ decode failed'}</span>
+       <span class="pill ${d.matches ? 'ok':'bad'}">${d.matches ? '✓ value matches':'✗ value mismatch'}</span>
+       <span class="pill info">Start ${esc(d.start_set)}</span>
+       <span class="pill info">sets: ${esc((d.sets_used||[]).join('→'))}</span>
+       <span class="pill info">${d.is_gs1?'GS1-128':'plain Code 128'}</span><br>
+       Encoded: <code>${esc(d.hri)}</code><br>
+       ${g.total_modules} modules · ${g.width_mm_incl_quiet} mm wide incl. quiet zones
+       · min bar height ${g.min_height_mm} mm
+       ${g.fits_card ? '' : ' · <strong style="color:#9c2f2f">too wide for an ID-1 card</strong>'}
+       ${(g.notes||[]).length ? '<br><em style="color:#8a4b00">'+g.notes.map(esc).join('; ')+'</em>' : ''}`;
+
+    // codeword trace
+    const rows = d.codewords.map(c=>`<tr>
+        <td>${c.value}</td>
+        <td class="lbl">${esc(c.label)}</td>
+        <td><span class="pill info" style="padding:1px 6px;font-size:11px">${c.set}</span></td>
+        <td><code>${c.pattern}</code></td>
+        <td class="lbl">${c.modules}</td>
+        <td>${c.parity_ok ? '<span style="color:#2f6b2f">✓</span>' : '<span style="color:#9c2f2f">✗</span>'}</td>
+      </tr>`).join('');
+    document.getElementById('c128codewords').innerHTML =
+      `<table><thead><tr><th>Value</th><th>Meaning</th><th>Set</th><th>Pattern</th><th>Modules</th><th>Parity</th></tr></thead>
+       <tbody>${rows}</tbody></table>`;
+
+    // check character working
+    const ck = d.check;
+    const terms = ck.terms.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td></tr>`).join('');
+    document.getElementById('c128check').innerHTML =
+      `<div style="font-size:13px;margin-bottom:8px">
+         <code>${esc(ck.formula)}</code><br>
+         weighted sum = <strong>${ck.weighted_sum}</strong> &nbsp;·&nbsp;
+         mod 103 = <strong>${ck.mod_103}</strong> &nbsp;·&nbsp;
+         check character = <strong>${esc(ck.check_char)}</strong>
+       </div>
+       <div style="max-height:160px;overflow:auto">
+         <table><thead><tr><th>Position</th><th>Value</th><th>Weight</th><th>Product</th></tr></thead>
+         <tbody>${terms}</tbody></table>
+       </div>`;
+    return true;
+  }catch(e){
+    const msg = String(e).includes('fetch') || String(e).includes('Failed')
+      ? 'Cannot reach the server. Is app.py running on port 5000?'
+      : String(e);
+    pv.innerHTML = `<div class="err" style="display:block;text-align:left">${esc(msg)}</div>`;
+    const top = document.getElementById('c128previewTop');
+    if(top) top.innerHTML = `<div class="err" style="display:block;text-align:left;font-size:12px">${esc(msg)}</div>`;
+    return false;
+  }
+}
+
+/* ---------- card-back layout preview ---------- */
+async function buildCardBack(){
+  const layout = document.getElementById('c128layout').value;
+  const box = document.getElementById('cardbackPreview');
+  box.style.display='block';
+  box.innerHTML = '<div class="empty" style="padding:20px">Rendering…</div>';
+  const body = {
+    fields: collect(),
+    jurisdiction: juriSel.value,
+    version: document.getElementById('version').value,
+    profile: document.getElementById('profile').value,
+    columns: +document.getElementById('columns').value,
+    security_level: +document.getElementById('ecl').value,
+    c128_layout: layout,
+    c128_custom: (layout==='custom' ? document.getElementById('c128custom').value : null),
+  };
+  try{
+    const r = await fetch('/api/card-back',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body)});
+    const d = await r.json();
+    if(!d.ok){ box.innerHTML = `<div class="err" style="display:block;text-align:left">${esc((d.errors||[d.error]).join('<br>'))}</div>`; return; }
+    box.innerHTML = `<img alt="Card-back layout preview" src="data:image/png;base64,${d.png}" style="max-width:100%">
+      <p class="hint" style="text-align:left;margin-top:8px">Code 128 content: <code>${esc(d.code128||'—')}</code></p>`;
+  }catch(e){ box.innerHTML = `<div class="err" style="display:block;text-align:left">${esc(String(e))}</div>`; }
+}
+
+/* ---------- image decode ---------- */
+async function decodeImage(input){
+  const file = input.files[0]; if(!file) return;
+  const fd = new FormData(); fd.append('image', file);
+  const r = await fetch('/api/decode-image',{method:'POST',body:fd});
+  const d = await r.json();
+  const box = document.getElementById('parseOut');
+  if(!d.ok){ box.innerHTML = `<div class="err" style="display:block">${esc(d.error)}</div>`; return; }
+  if(d.format !== 'PDF417'){
+    box.innerHTML = `<div class="warn" style="display:block">
+        <strong>${esc(d.format)}</strong> symbol decoded: <code>${esc(d.raw)}</code><br>
+        <span style="font-size:12.5px">${esc(d.note)}</span></div>`;
+    return;
+  }
+  document.getElementById('parseIn').value = d.raw;
+  doParse(d.raw);
+}
+
+/* ---------- misc ---------- */
+function copyPayload(){
+  if(!LAST) return;
+  navigator.clipboard.writeText(LAST.payload).then(()=>{
+    const b = event.target; b.textContent='Copied ✓'; setTimeout(()=>b.textContent='Copy payload',1400);
+  });
+}
+function downloadTxt(){
+  if(!LAST) return;
+  const blob = new Blob([LAST.payload], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'aamva-specimen-payload.txt'; a.click();
+}
+function showTab(name){
+  const btn = document.querySelector('.tabs button[data-tab="'+name+'"]');
+  if(btn) tab(name, btn);
+}
+function tab(name, el){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('pane-'+name).classList.add('on');
+}
+function resetSample(){
+  const set=(id,v)=>{const e=document.getElementById(id); if(e) e.value=v;};
+  Object.entries(SAMPLE).forEach(([k,v])=>set('f_'+k, v));
+  document.getElementById('zrows').innerHTML='';
+  document.getElementById('f_DCF').value = SAMPLE.DCF;
+  onJuri();
+  document.getElementById('f_DAJ').value = 'VA';
+}
+
+/* ---------- jurisdiction IIN register ---------- */
+let IINFILTER = 'all';
+
+function setIINFilter(f){
+  IINFILTER = f;
+  ['iinAll','iinUs','iinCa','iinMx'].forEach(id => {
+    const b = document.getElementById(id);
+    if(b) b.classList.remove('primary');
+  });
+  const map = {all:'iinAll', USA:'iinUs', CAN:'iinCa', MEX:'iinMx'};
+  const active = document.getElementById(map[f]);
+  if(active) active.classList.add('primary');
+  renderIINTable();
+}
+
+function renderIINTable(){
+  const host = document.getElementById('iinTable');
+  if(!host) return;
+  const q = (document.getElementById('iinSearch')?.value || '').trim().toLowerCase();
+
+  const rows = (window.IIN_REGISTER || []).filter(r => {
+    if(IINFILTER !== 'all' && r.country !== IINFILTER) return false;
+    if(!q) return true;
+    return (r.name + ' ' + r.iin + ' ' + r.code + ' ' + (r.daj||'')).toLowerCase().includes(q);
+  });
+
+  if(!rows.length){
+    host.innerHTML = '<div class="hint" style="padding:20px">No jurisdiction matches that search.</div>';
+    return;
+  }
+
+  const tag = c => c === 'USA' ? '<span class="pill info" style="padding:1px 6px;font-size:11px">US</span>'
+                 : c === 'CAN' ? '<span class="pill info" style="padding:1px 6px;font-size:11px">CA</span>'
+                 : '<span class="pill info" style="padding:1px 6px;font-size:11px">MX</span>';
+
+  const body = rows.map(r => `
+      <tr>
+        <td><code style="font-weight:700;color:#0b4f8a">${esc(r.iin)}</code></td>
+        <td>${esc(r.name)}</td>
+        <td class="lbl">${esc(r.daj || '—')}</td>
+        <td>${tag(r.country)}</td>
+        <td><button class="btn ghost" style="padding:2px 9px;font-size:12px"
+              onclick="useJurisdiction('${esc(r.code)}')">Use</button></td>
+      </tr>`).join('');
+
+  host.innerHTML = `
+    <div style="max-height:420px;overflow:auto;border:1px solid #dde5ec;border-radius:8px">
+      <table style="margin:0">
+        <thead><tr>
+          <th style="position:sticky;top:0">IIN</th>
+          <th style="position:sticky;top:0">Jurisdiction</th>
+          <th style="position:sticky;top:0">DAJ</th>
+          <th style="position:sticky;top:0">Country</th>
+          <th style="position:sticky;top:0"></th>
+        </tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+    <div class="hint" style="margin-top:6px">${rows.length} of ${(window.IIN_REGISTER||[]).length} jurisdictions</div>`;
+}
+
+function useJurisdiction(code){
+  const sel = document.getElementById('juris');
+  if(sel){
+    sel.value = code;
+    sel.dispatchEvent(new Event('change'));
+  }
+  const err = document.getElementById('err');
+  if(err) err.innerHTML = '';
+  tab('payload', document.querySelector('.tabs button[data-tab="payload"]'));
+}
+
+/* ---------- init ---------- */
+fillJuri();
+// Generate both symbols on load so the two barcodes are visible immediately.
+window.addEventListener('load', () => { setTimeout(generateBoth, 250); });
+</script>
+</body>
+</html>

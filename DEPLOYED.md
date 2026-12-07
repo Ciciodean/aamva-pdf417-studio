@@ -4,7 +4,7 @@
 
 | Build | Commit | Change |
 |---|---|---|
-| 2026-12-07u | `HASH` | Organ donor moved into Physical description — it was 6 sections down and off-screen |
+| 2026-12-07u | `a89e20d` | Organ donor moved into Physical description — it was 6 sections down and off-screen |
 | 2026-12-07t | `9996ee4` | Organ donor (DDK) and veteran (DDL) controls restored in a new Indicators section; TOOL_GUIDE.md added |
 | 2026-12-07s | `85ca266` | Jurisdiction version researched: evidence-backed auto value, v01/v02 field-absent handling, Decode tab reads the real value off a scanned card |
 | 2026-12-07r | `e0de071` | Columns and error-correction inputs removed — layout auto-fits the AAMVA symbol area, ECC pinned at the recommended 5 |

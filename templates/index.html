@@ -55,6 +55,10 @@
   #jver{padding-right:44px}
   .jvernote{margin-top:6px!important;padding:6px 9px;border-left:2px solid #cfe0f5;
     background:#fafcfe;border-radius:0 4px 4px 0}
+  .jverprobe{margin:10px 0;padding:9px 11px;border:1px solid #cfe0f5;border-radius:6px;
+    background:#f7fbff;font-size:13px;line-height:1.5}
+  .jverprobe code{font-weight:700;background:#eaf2fb;padding:1px 5px;border-radius:4px}
+  .jverprobe .btn.sm{margin-left:8px;padding:3px 9px;font-size:11.5px}
   @media (max-width:560px){
     .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
   }
@@ -190,12 +194,14 @@
         </div>
         <p class="hint jvernote" id="jvernote" style="margin:8px 0 0"></p>
         <p class="hint" style="margin:6px 0 0">
-          AAMVA publishes <strong>no register</strong> for this field — each agency counts
-          its own revisions, so no lookup table of current values exists. The tool derives
-          the value per jurisdiction and shows the basis. To get the true value, scan a
-          real card's barcode and read bytes 17–18 of the header; type it in to override.
-          <code>00</code> is the standard's starting value; <code>01</code> is common where
-          a state added signing.
+          <strong>There is no per-state list to look up.</strong> AAMVA publishes the IIN
+          register, not this field; the standard says each agency counts its own revisions
+          and that is the end of it. What we do know: every published post-2005 card
+          carries <code>00</code> — AAMVA's own worked example, Florida's official
+          calibration sheet, and real Nevada, New Jersey and Ontario scans. No counterexample
+          was found. Cards before AAMVA v03 (2005) have no such field at all.
+          <br><strong>Only your card can tell you its own value.</strong> Scan it in the
+          <em>Decode</em> tab and the tool reads the real number back out of the header.
         </p>
       </div>
     </div>
@@ -824,12 +830,22 @@ let JVER_LAST = '';
 
 function jverInfo(){
   const code = juriSel.value;
-  const m = (window.JVER_MAP || {})[code];
   const ver = document.getElementById('version').value;
   const j = JURIS.find(x=>x.code===code) || {};
-  if(m) return {value:m.value, short:`${j.name||code} → ${m.value}`, reason:m.reason};
-  return {value:'00', short:`${j.name||code} → 00`,
-          reason:`${j.name||code} starts at 00, as every jurisdiction does under AAMVA v${ver}.`};
+  const name = j.name || code;
+  // v01/v02 (2000/2003) headers are 19 bytes — the field does not exist yet.
+  if(ver === '01' || ver === '02'){
+    return {value:'00', short:`${name} · v${ver}`,
+            reason:`AAMVA v${ver} cards have no jurisdiction-version field — the header `
+                   + `is 19 bytes and goes straight from the version to the subfile.`,
+            confidence:'documented', field_present:false};
+  }
+  const m = (window.JVER_MAP || {})[code];
+  if(m) return {value:m.value, short:`${name} → ${m.value}`,
+                reason:m.reason, confidence:m.confidence, field_present:m.field_present !== false};
+  return {value:'00', short:`${name} → 00`,
+          reason:`${name} starts at 00, as every jurisdiction does under AAMVA v${ver}.`,
+          field_present:true};
 }
 
 function applyAutoJver(){
@@ -839,9 +855,21 @@ function applyAutoJver(){
   el.value = info.value;
   JVER_LAST = info.value;
   const note = document.getElementById('jvernote');
-  if(note) note.innerHTML = `<strong>Auto · ${info.short}.</strong> ${esc(info.reason)} ` +
-    `Every jurisdiction begins at <code>00</code> (AAMVA D.12.3) and only the agency knows ` +
-    `when it has counted higher — there is no central list to check.`;
+  const el2 = document.getElementById('jver');
+  if(note){
+    if(info.field_present === false){
+      note.innerHTML = `<strong>Auto · ${info.short}.</strong> ${esc(info.reason)}`;
+    } else {
+      note.innerHTML = `<strong>Auto · ${info.short}.</strong> ${esc(info.reason)}`;
+    }
+  }
+  // A v01/v02 card has no such field, so the input is meaningless — disable it.
+  if(el2){
+    const absent = info.field_present === false;
+    el2.disabled = absent;
+    el2.title = absent ? 'AAMVA v01/v02 cards have no jurisdiction-version field'
+                       : 'Type a value to override the automatic choice';
+  }
 }
 
 function onJverEdit(){
@@ -1036,6 +1064,43 @@ function render(d){
 }
 
 /* ---------- parse ---------- */
+/* The one authoritative source for the jurisdiction version is the card
+   itself. When a payload is decoded, report what it actually says and offer to
+   carry that value back into the generator. */
+function jverProbe(p){
+  const h = p.header || {};
+  if(h.jurisdiction_version_present === false){
+    return `<div class="jverprobe">
+      <strong>Jurisdiction version:</strong> not present — AAMVA v${esc(h.version)}
+      cards use a 19-byte header with no such field.
+    </div>`;
+  }
+  const seen = h.jurisdiction_version;
+  if(seen === null || seen === undefined) return '';
+  const code = h.jurisdiction_code || '';
+  const ours = (window.JVER_MAP || {})[code] || {};
+  const differs = ours.value !== undefined && ours.value !== seen;
+  return `<div class="jverprobe">
+    <strong>Jurisdiction version in this card:</strong> <code>${esc(seen)}</code>
+    ${differs ? `<span class="pill info">generator assumes ${esc(ours.value)}</span>` : ''}
+    <button class="btn sm" onclick="adoptJver('${esc(seen)}')">Use ${esc(seen)} in the generator</button>
+    <span class="hint" style="display:block;margin-top:3px">
+      Read from header bytes 17–18. This is the only authoritative source for the field.
+    </span>
+  </div>`;
+}
+
+function adoptJver(value){
+  const el = document.getElementById('jver');
+  if(!el) return;
+  el.value = value;
+  JVER_MANUAL = true;
+  paintJverBadge();
+  const note = document.getElementById('jvernote');
+  if(note) note.innerHTML = `<strong>Manual · ${esc(value)}</strong> — taken from a scanned card.`;
+  tab('payload', document.querySelector('.tabs button[data-tab="payload"]'));
+}
+
 async function doParse(payload, silent){
   const text = payload !== undefined ? payload : document.getElementById('parseIn').value;
   if(payload !== undefined && silent !== true) document.getElementById('parseIn').value = payload;
@@ -1055,6 +1120,7 @@ async function doParse(payload, silent){
       <span class="pill info">${p.byte_length} bytes</span>
       <span class="pill info">REAL ID: ${esc(p.derived.real_id)}</span>
     </div>
+    ${jverProbe(p)}
     <table><thead><tr><th>ID</th><th>Field</th><th>Value</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="hint">A clean decode proves structural conformance only — not authenticity.</p>`;
   if(box) box.innerHTML = html;

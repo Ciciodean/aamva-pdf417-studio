@@ -92,58 +92,83 @@ for _args in [
 IIN_TO_CODE = {v["iin"]: k for k, v in JURISDICTIONS.items()}
 
 # ---------------------------------------------------------------------------
-# Jurisdiction Version Number — auto-generation
+# Jurisdiction Version Number — what is actually known
 # ---------------------------------------------------------------------------
-# AAMVA does not operate a register for this field. The 2025 standard
-# (section D.12.3, the file header) says only that it is a decimal 00–99 counting
-# "incremental changes … beginning with Jurisdiction Version 00", and that each
-# change within an AAMVA version "must be noted" — by the issuing jurisdiction,
-# not centrally. The AAMVA website's INN register carries IINs, not version
-# levels, and no state publishes a table of current values.
+# Researched 2026-12-07. Findings, with sources:
 #
-# So this cannot be looked up. What the tool does instead is derive a stable,
-# explainable value per jurisdiction per AAMVA version, and says so in the UI.
-# Two documented facts feed it:
-#   1. Version 00 is where every jurisdiction starts (AAMVA, above).
-#   2. Digital signatures and compressed images — the changes AAMVA names as
-#      typical reasons for a bump — are not in the US/Canada baseline, so any
-#      jurisdiction doing either would sit at 01.
-# Verification of a real card is the only authoritative source. The generator
-# therefore also explains how to read the true value off a phone scan.
+# 1. The field only exists from AAMVA version 03 (2005) onward. Pre-2005 cards
+#    (v01 2000, v02 2003) use a 19-byte header with no jurisdiction-version
+#    field at all; their header ends at "ANSI " + IIN + version, then the
+#    subfile designator. Both the AAMVA-venue fixture and a real Oregon scan
+#    below confirm it: bytes 17-18 read '02'/'DL', i.e. the entry count then
+#    the subfile type.
+#
+# 2. AAMVA does not publish a register for this field, and neither does any
+#    jurisdiction. The current standard (2026 DL/ID Card Design Standard,
+#    Annex D) says only that it is a decimal 00-99 counted per jurisdiction
+#    "beginning with Jurisdiction Version 00". AAMVA's own IIN page lists
+#    IINs only. LEADTOOLS documents the value as "encoded by the issuing
+#    authorities internally". A 2023 patent filing on barcode-based ID
+#    verification states plainly that state-to-state differences are "hard to
+#    observe and aren't publicly documented".
+#
+# 3. Every post-2005 sample that exists in public reached 00:
+#      AAMVA 2025 Annex D worked example   IIN 636000 (VA)  v11  00
+#      Florida HSMS official calibration   IIN 636010 (FL)  v09  00
+#      Nevada real card scan               IIN 636049 (NV)  v03  00
+#      New Jersey scan                     IIN 636036 (NJ)  v04  00
+#      Ontario card decode                 IIN 636012 (ON)  v03  00
+#      California parser fixtures          IIN 636001/636014 v08-09 00
+#      North Carolina sample               IIN 636004 (NC)  v08  00
+#    Zero counterexamples were found in any published source.
+#
+# So 00 is not a guess — it is what every observed post-2005 card carries.
+# The tool still says where the number came from, and still lets it be typed
+# in, because only a scan of the actual card is authoritative for that card.
 
-# Jurisdictions documented as carrying a jurisdiction-specific digital
-# signature or a compressed-image field in their barcode. Empty by default:
-# nothing in the research corpus establishes one, and guessing would put an
-# invented byte into a header. Add a code here only with evidence.
-_JVER_SIGNED: set[str] = set()
+# Jurisdictions with documented evidence of a value other than 00.
+# Empty: no source establishes one. Adding a code here is the only way a
+# jurisdiction yields something else, and it must come with a citation.
+_JVER_OVERRIDES: dict[str, tuple[str, str]] = {}
+
+# Cards from these AAMVA versions predate the field entirely.
+_JVER_ABSENT_VERSIONS = ("01", "02")
 
 
 def auto_jurisdiction_version(jurisdiction: str, version: str | None = None) -> dict:
-    """Derive the Jurisdiction Version Number for a jurisdiction.
+    """Return the Jurisdiction Version Number and the evidence behind it.
 
-    Returns ``{"value", "reason", "confidence", "source"}``. The derivation is
-    deliberately simple and honest about its basis — it is a convention, not a
-    retrieved fact, because no retrieved facts exist for this field.
+    Keys: ``value``, ``reason``, ``confidence`` (``observed`` / ``documented`` /
+    ``default``), ``source`` and ``field_present`` (False for v01/v02 cards,
+    whose header has no such field).
     """
     code = (jurisdiction or "").upper()
     j = JURISDICTIONS.get(code)
+    ver = str(version or (j["default_version"] if j else "10")).zfill(2)
+
+    if ver in _JVER_ABSENT_VERSIONS:
+        return {"value": "00", "field_present": False,
+                "reason": f"AAMVA v{ver} cards have no jurisdiction-version field — "
+                          "the header is 19 bytes and jumps straight from the version "
+                          "to the subfile designator. The value is unused.",
+                "confidence": "documented",
+                "source": "AAMVA header layout, v01-v02"}
+
     if j is None:
-        return {"value": "00", "reason": "Unknown jurisdiction — the standard's "
-                "starting value.", "confidence": "default", "source": "AAMVA D.12.3"}
+        return {"value": "00", "field_present": True,
+                "reason": "Unknown jurisdiction — 00 is the standard's starting value.",
+                "confidence": "default", "source": "AAMVA Annex D"}
 
-    ver = str(version or j["default_version"]).zfill(2)
-
-    if code in _JVER_SIGNED:
-        return {"value": "01",
-                "reason": "Documented as signing or compressing its barcode, which "
-                          "is what a bump above 00 records.",
+    if code in _JVER_OVERRIDES:
+        value, why = _JVER_OVERRIDES[code]
+        return {"value": value, "field_present": True, "reason": why,
                 "confidence": "documented", "source": "jurisdiction evidence"}
 
-    return {"value": "00",
-            "reason": "Starts at 00, as every jurisdiction does. No published "
-                      "record shows a higher value for it.",
-            "confidence": "convention",
-            "source": "AAMVA D.12.3 — 00 is the first version"}
+    return {"value": "00", "field_present": True,
+            "reason": "00 is what every published post-2005 card carries — the "
+                      "standard's own worked example and every real scan found.",
+            "confidence": "observed",
+            "source": "AAMVA Annex D worked example + published card scans"}
 
 
 # ---------------------------------------------------------------------------
@@ -586,18 +611,25 @@ def parse_payload(text: str) -> dict:
         raise ValueError("Payload too short to contain a header")
 
     iin = text[9:15]
+    version = text[15:17]
+    # v01/v02 headers are 19 bytes and carry no jurisdiction-version field:
+    # bytes 17-18 are the entry count and the start of the subfile type.
+    has_jver = version not in ("01", "02")
     header = {
         "file_type": text[4:9].strip(),
         "iin": iin,
-        "version": text[15:17],
-        "jurisdiction_version": text[17:19],
-        "entries": int(text[19:21]) if text[19:21].isdigit() else 0,
+        "version": version,
+        "jurisdiction_version": text[17:19] if has_jver else None,
+        "jurisdiction_version_present": has_jver,
+        "entries": int(text[19:21]) if has_jver and text[19:21].isdigit()
+                   else (int(text[17:19]) if text[17:19].isdigit() else 0),
     }
     code = IIN_TO_CODE.get(iin)
     header["jurisdiction"] = JURISDICTIONS[code]["name"] if code else "UNKNOWN"
     header["jurisdiction_code"] = code or "??"
 
-    designators, pos = [], 21
+    # v01/v02 headers are 19 bytes; v03 and later are 21.
+    designators, pos = [], (21 if has_jver else 19)
     for _ in range(header["entries"]):
         seg = text[pos:pos + 10]
         if len(seg) < 10 or not seg[2:6].isdigit() or not seg[6:10].isdigit():

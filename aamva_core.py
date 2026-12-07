@@ -664,12 +664,6 @@ CODE128_STANDARD_LAYOUTS = {
         "separator": "",
         "note": "Common on retail scanners and older card designs.",
     },
-    "dcf": {
-        "label": "Document discriminator (DCF)",
-        "fields": ["DCF"],
-        "separator": "",
-        "note": "Card-specific identifier; changes on every reissue.",
-    },
     "daq_dcf": {
         "label": "Licence number + discriminator (DAQ-DCF)",
         "fields": ["DAQ", "DCF"],
@@ -679,7 +673,7 @@ CODE128_STANDARD_LAYOUTS = {
 }
 
 
-def build_code128_data(fields: dict, layout: str = "dck",
+def build_code128_data(fields: dict, layout: str = "daq",
                        custom: str | None = None) -> dict:
     """Derive Code 128 content from already-normalised AAMVA fields."""
     if custom is not None and custom != "":
@@ -696,10 +690,10 @@ def build_code128_data(fields: dict, layout: str = "dck",
         raise ValueError(f"Unknown Code 128 layout {layout!r}")
 
     # Graceful degradation: if the requested layout cannot be satisfied from the
-    # available fields, fall back through daq -> dcf -> dck -> a placeholder,
+    # available fields, fall back through daq -> dck, rather than failing.
     # rather than failing the whole request.
     tried = []
-    for cand in [layout, "daq", "dcf", "dck"]:
+    for cand in [layout, "daq", "dck"]:
         cspec = CODE128_STANDARD_LAYOUTS.get(cand)
         if not cspec:
             continue

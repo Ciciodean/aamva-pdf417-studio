@@ -148,7 +148,7 @@ def build():
     # ---- Code 128 (1D) + combined card-back: the SECOND barcode -------------
     c128_block = None
     card_back_png = None
-    c128_layout = (d.get("c128_layout") or "dck").strip().lower()
+    c128_layout = (d.get("c128_layout") or "daq").strip().lower()
     if c128_layout not in ("", "none", "off"):
         try:
             j = core.JURISDICTIONS[juris]
@@ -248,7 +248,7 @@ def code128():
             if errors:
                 return jsonify({"ok": False, "error": "; ".join(errors)}), 400
             warnings = warns
-            derived = core.build_code128_data(norm, layout=d.get("layout") or "dck",
+            derived = core.build_code128_data(norm, layout=d.get("layout") or "daq",
                                               custom=d.get("custom"))
             raw = derived["data"]
             hri_display = derived["label"]

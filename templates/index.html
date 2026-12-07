@@ -360,7 +360,6 @@
               <select id="c128layout" onchange="buildC128()">
                 <option value="daq" selected>Licence / ID number (DAQ)</option>
                 <option value="dck">Inventory control number (DCK)</option>
-                <option value="dcf">Document discriminator (DCF)</option>
                 <option value="daq_dcf">Licence number + discriminator</option>
                 <option value="custom">Custom string…</option>
               </select>
@@ -992,7 +991,7 @@ function collectGs1(){
 }
 
 async function buildC128(){
-  const layout = (document.getElementById('c128layout')||{}).value || 'dck';
+  const layout = (document.getElementById('c128layout')||{}).value || 'daq';
   const cw = document.getElementById('c128customWrap');
   if(cw) cw.style.display = layout==='custom' ? 'block' : 'none';
 

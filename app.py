@@ -22,6 +22,25 @@ import fonts
 
 app = Flask(__name__)
 
+# Bumped whenever the UI changes shape, so a stale browser cache is obvious
+# on screen rather than a silent "it's still there" report.
+BUILD_STAMP = "2026-12-07c"
+
+
+@app.after_request
+def _no_store_html(resp):
+    """Stop browsers caching the UI.
+
+    Without this, a redeploy leaves clients running the previous HTML with the
+    previous JS — which looks exactly like the fix never landed.
+    """
+    ctype = (resp.headers.get("Content-Type") or "")
+    if "text/html" in ctype:
+        resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        resp.headers["Pragma"] = "no-cache"
+        resp.headers["Expires"] = "0"
+    return resp
+
 SAMPLE_PERSONA = {
     "DCS": "SAMPLE", "DAC": "MICHAEL", "DAD": "JOHN", "DCU": "JR",
     "DBB": "2006-06-06", "DBD": "2022-06-06", "DBA": "2027-06-06",
@@ -61,6 +80,7 @@ def index():
         sample=SAMPLE_PERSONA,
         labels=core.LABELS,
         iin_register=register,
+        build=BUILD_STAMP,
     )
 
 

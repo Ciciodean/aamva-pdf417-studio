@@ -420,10 +420,11 @@
           </div>
         </div>
 
-        <div class="preview" id="c128preview" style="margin-top:14px;padding:16px">
-          <div class="empty" style="padding:24px">Generate a document first, then build a symbol.</div>
+        <div class="notice" style="margin:0 0 4px;padding:11px 14px">
+          The symbol itself is shown in the <strong>Symbols</strong> panel at the top of
+          this page — it is not duplicated here. Everything below analyses it.
         </div>
-        <div id="c128stats" style="font-size:12.5px;color:#5f7080;margin-top:10px"></div>
+        <div id="c128geometry" style="font-size:12.5px;color:#5f7080;margin:10px 0"></div>
 
         <div style="border-top:1px solid #dde5ec;margin-top:16px;padding-top:12px">
           <label style="margin-top:0">Codeword trace <span class="hint" style="display:inline;font-weight:400">— every symbol character, in order</span></label>
@@ -1015,31 +1016,28 @@ async function buildC128(){
   } else if(C128MODE==='gs1'){
     body.gs1_elements = collectGs1();
     if(!body.gs1_elements.length){
-      document.getElementById('c128preview').innerHTML =
-        '<div class="err" style="display:block;text-align:left">Add at least one GS1 element</div>';
+      const t = document.getElementById('c128previewTop');
+      if(t) t.innerHTML = '<div class="err" style="display:block;text-align:left">Add at least one GS1 element</div>';
       return;
     }
   } else {
     body.custom = document.getElementById('c128raw').value;
   }
 
-  const pv = document.getElementById('c128preview');
+  const pv = document.getElementById('c128previewTop');   // single home for the symbol
   try{
     const r = await fetch('/api/code128',{method:'POST',
       headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const d = await r.json();
     if(!d.ok){
       pv.innerHTML = `<div class="err" style="display:block;text-align:left">${esc(d.error||'failed')}</div>`;
-      document.getElementById('c128stats').innerHTML='';
+      const ts = document.getElementById('c128statsTop'); if(ts) ts.innerHTML='';
       document.getElementById('c128codewords').innerHTML='';
       document.getElementById('c128check').innerHTML='';
       return;
     }
-    pv.innerHTML = `<img alt="Code 128 symbol" src="data:image/png;base64,${d.png}" style="max-width:100%">`;
-
-    // Mirror into the always-visible top panel so both symbols sit side by side
-    const top = document.getElementById('c128previewTop');
-    if(top) top.innerHTML = `<img alt="Code 128 symbol" src="data:image/png;base64,${d.png}" style="max-width:100%;max-height:230px">`;
+    // The symbol has exactly one home: the always-visible Symbols panel.
+    pv.innerHTML = `<img alt="Code 128 symbol" src="data:image/png;base64,${d.png}" style="max-width:100%;max-height:230px">`;
     const topStats = document.getElementById('c128statsTop');
     if(topStats){
       topStats.innerHTML =
@@ -1051,8 +1049,10 @@ async function buildC128(){
          <div style="flex-basis:100%">Encoded: <code>${esc(d.hri)}</code></div>`;
     }
 
+    // Detailed geometry belongs with the analysis, not next to a symbol.
     const g = d.geometry;
-    document.getElementById('c128stats').innerHTML =
+    const gHost = document.getElementById('c128geometry');
+    if(gHost) gHost.innerHTML =
       `<span class="pill ${d.decoded_ok ? 'ok':'bad'}">${d.decoded_ok ? '✓ decoded '+d.decoded_format : '✗ decode failed'}</span>
        <span class="pill ${d.matches ? 'ok':'bad'}">${d.matches ? '✓ value matches':'✗ value mismatch'}</span>
        <span class="pill info">Start ${esc(d.start_set)}</span>
@@ -1241,7 +1241,8 @@ function renderIINTable(){
 }
 
 function useJurisdiction(code){
-  const sel = document.getElementById('juris');
+  // #jurisdiction is the real select; juriSel caches it at load.
+  const sel = document.getElementById('jurisdiction') || juriSel;
   if(sel){
     sel.value = code;
     sel.dispatchEvent(new Event('change'));

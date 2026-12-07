@@ -92,6 +92,7 @@
   .dlrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:9px}
   .dlbtn{padding:7px 14px;font-size:13px;text-decoration:none}
   .dlbtn.off{opacity:.4;pointer-events:none}
+  .c128dl{margin:14px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
   .dlall{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
     padding:0 18px 16px;margin-top:4px;border-top:1px solid var(--line);padding-top:14px}
   .dlall .hint{margin:0}
@@ -314,11 +315,6 @@
           <div class="preview" id="c128previewTop" style="min-height:150px;padding:12px">
             <div class="empty" style="padding:30px 10px;font-size:13px">Not generated yet</div>
           </div>
-          <div class="dlrow">
-            <a class="btn primary dlbtn" id="dlC128Top" href="#" download="aamva-code128.png">
-              ⬇ Download Code 128</a>
-            <span class="hint" id="dlC128TopHint">PNG, 1:1 pixels</span>
-          </div>
         </div>
       </div>
 
@@ -465,9 +461,15 @@
 
         <div class="notice" style="margin:0 0 4px;padding:11px 14px">
           The symbol itself is shown in the <strong>Symbols</strong> panel at the top of
-          this page — it is not duplicated here. Everything below analyses it.
+          this page — it is not duplicated here. Save it with the download button below.
         </div>
         <div id="c128geometry" style="font-size:12.5px;color:#5f7080;margin:10px 0"></div>
+
+        <div class="dlrow c128dl">
+          <a class="btn primary dlbtn" id="dlC128Tab" href="#" download="aamva-code128.png">
+            ⬇ Download Code 128 PNG</a>
+          <span class="hint" id="dlC128TabHint">Generate the barcode first</span>
+        </div>
 
         <div style="border-top:1px solid #dde5ec;margin-top:16px;padding-top:12px">
           <label style="margin-top:0">Codeword trace <span class="hint" style="display:inline;font-weight:400">— every symbol character, in order</span></label>
@@ -860,7 +862,8 @@ async function build(){
       ztype: '',
       zfields: {},
       c128_layout: (document.getElementById('c128layout').value || 'dck'),
-      c128_custom: document.getElementById('c128custom').value || null,
+      c128_custom: (document.getElementById('c128layout').value === 'custom')
+                     ? (document.getElementById('c128custom').value || null) : null,
     };
     const r = await fetch('/api/build', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const d = await r.json();
@@ -920,20 +923,11 @@ function render(d){
     topP.setAttribute('download', 'aamva-pdf417_v'+d.header.version+'_'+jur+'.png');
     topP.classList.remove('off');
   }
-  const topC = document.getElementById('dlC128Top');
-  const c128ok = !!(d.code128 && d.code128.ok);
-  if(topC){
-    if(c128ok){
-      topC.href = 'data:image/png;base64,'+d.code128.png;
-      topC.setAttribute('download', 'aamva-code128_'+d.code128.layout+'.png');
-      topC.classList.remove('off');
-      const h = document.getElementById('dlC128TopHint');
-      if(h) h.textContent = 'PNG · '+esc(d.code128.data);
-    } else {
-      topC.href = '#';
-      topC.classList.add('off');
-    }
-  }
+  // The Code 128 download lives in the Code 128 tab — one home per control.
+  const c128ok = !!(d.code128 && d.code128.ok && d.code128.png);
+  const c128h = document.getElementById('dlC128TabHint');
+  window.__c128 = c128ok ? d.code128 : null;
+  syncC128Download();
   const bothBtn = document.getElementById('dlBoth');
   if(bothBtn) bothBtn.disabled = !c128ok;
   const cardBtn = document.getElementById('dlCardTop');
@@ -1102,6 +1096,7 @@ async function buildC128(){
     const d = await r.json();
     if(!d.ok){
       pv.innerHTML = `<div class="err" style="display:block;text-align:left">${esc(d.error||'failed')}</div>`;
+      window.__c128 = null; syncC128Download();
       const ts = document.getElementById('c128statsTop'); if(ts) ts.innerHTML='';
       document.getElementById('c128codewords').innerHTML='';
       document.getElementById('c128check').innerHTML='';
@@ -1109,6 +1104,9 @@ async function buildC128(){
     }
     // The symbol has exactly one home: the always-visible Symbols panel.
     pv.innerHTML = `<img alt="Code 128 symbol" src="data:image/png;base64,${d.png}" style="max-width:100%;max-height:230px">`;
+    // keep the tab's download on the image now on screen
+    window.__c128 = {ok:true, png:d.png, data:d.hri, layout:body.layout||'custom'};
+    syncC128Download();
     const topStats = document.getElementById('c128statsTop');
     if(topStats){
       topStats.innerHTML =
@@ -1225,6 +1223,26 @@ function copyPayload(){
     const b = event.target; b.textContent='Copied ✓'; setTimeout(()=>b.textContent='Copy payload',1400);
   });
 }
+/* ---------- Code 128 download (Code 128 tab) ---------- */
+// Reads from the image currently on screen, so the filename, the hint and the
+// symbol can never disagree with each other.
+function syncC128Download(){
+  const el = document.getElementById('dlC128Tab');
+  const hint = document.getElementById('dlC128TabHint');
+  if(!el) return;
+  const c = window.__c128;
+  if(c && c.ok && c.png){
+    el.href = 'data:image/png;base64,' + c.png;
+    el.setAttribute('download', 'aamva-code128_' + c.layout + '.png');
+    el.classList.remove('off');
+    if(hint) hint.textContent = 'PNG · ' + c.data;
+  } else {
+    el.href = '#';
+    el.classList.add('off');
+    if(hint) hint.textContent = 'Generate the barcode first';
+  }
+}
+
 /* ---------- downloads ---------- */
 function saveDataUrl(url, filename){
   const a = document.createElement('a');
@@ -1240,11 +1258,13 @@ function downloadBoth(){
   if(!LAST) return;
   const v = LAST.header.version;
   const j = (LAST.header && LAST.header.jurisdiction) || (juriSel && juriSel.value) || 'card';
-  // Two PNGs. Fired with a short gap so browsers do not drop the second click.
-  saveDataUrl('data:image/png;base64,'+LAST.png,          'aamva-pdf417_'+v+'_'+j+'.png');
-  if(LAST.code128 && LAST.code128.ok){
-    setTimeout(()=>saveDataUrl('data:image/png;base64,'+LAST.code128.png,
-              'aamva-code128_'+LAST.code128.layout+'.png'), 350);
+  saveDataUrl('data:image/png;base64,'+LAST.png, 'aamva-pdf417_v'+v+'_'+j+'.png');
+  // Take the Code 128 from the same object the tab's button uses, so the two
+  // downloads can never disagree about which symbol they are saving.
+  const c = window.__c128 || (LAST.code128 && LAST.code128.ok ? LAST.code128 : null);
+  if(c && c.png){
+    setTimeout(()=>saveDataUrl('data:image/png;base64,'+c.png,
+              'aamva-code128_'+(c.layout||'custom')+'.png'), 350);
   }
 }
 function downloadTxt(){

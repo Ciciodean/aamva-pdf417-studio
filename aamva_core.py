@@ -708,7 +708,12 @@ CODE128_STANDARD_LAYOUTS = {
 def build_code128_data(fields: dict, layout: str = "daq",
                        custom: str | None = None) -> dict:
     """Derive Code 128 content from already-normalised AAMVA fields."""
-    if custom is not None and custom != "":
+    # `custom` only applies when the custom layout was actually chosen. It is
+    # sent alongside every build because the field stays in the form, so
+    # honouring it unconditionally let a leftover custom string silently
+    # replace the selected layout — the symbol would encode something the
+    # user never asked for.
+    if layout == "custom" and custom is not None and custom != "":
         data = str(custom)
         if not data.isprintable() or any(ord(c) > 126 for c in data):
             raise ValueError("Code 128 content must be printable ASCII")
@@ -716,6 +721,9 @@ def build_code128_data(fields: dict, layout: str = "daq",
             raise ValueError("Code 128 content is too long — keep it under 48 characters "
                              "(the symbol would not fit a card at usable X-dimension)")
         return {"data": data, "layout": "custom", "label": "Custom", "note": ""}
+
+    if layout == "custom":
+        raise ValueError("Custom layout selected but no content supplied")
 
     spec = CODE128_STANDARD_LAYOUTS.get(layout)
     if not spec:

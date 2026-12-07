@@ -134,6 +134,7 @@ MAXLEN = {
     "DCS": 40, "DAC": 40, "DAD": 40, "DCU": 5, "DCA": 6, "DCB": 12, "DCD": 5,
     "DAQ": 25, "DCF": 25, "DAG": 35, "DAH": 35, "DAI": 20, "DAK": 9,
     "DAY": 3, "DAZ": 12, "DCK": 25, "DCI": 33, "DCJ": 25,
+    "DAW": 3, "DAX": 3,
 }
 
 SEX_MAP = {"M": "1", "MALE": "1", "1": "1", "F": "2", "FEMALE": "2", "2": "2",
@@ -307,6 +308,20 @@ def normalize_fields(profile: str, fields: dict, version: str,
     day = get("DAY").upper()
     if day:
         out["DAY"] = day[:3]
+
+    # --- weight -------------------------------------------------------------
+    # DAW is pounds, DAX is kilograms. Both are fixed 3-digit fields (F3N) and
+    # the standard zero-fills them: "84 kg" is transmitted as "084", not "84".
+    if get("DAW") or get("DAX"):
+        wt = get("DAW") or get("DAX")
+        key = "DAW" if get("DAW") else "DAX"
+        digits = "".join(ch for ch in wt if ch.isdigit())
+        if not digits:
+            errors.append(f"{key}: weight must be numeric")
+        elif len(digits.lstrip("0")) > 3 or int(digits) > 999:
+            errors.append(f"{key}: weight must be 0-999")
+        else:
+            out[key] = digits.zfill(3)
 
     # --- address -----------------------------------------------------------
     if get("DAJ"):

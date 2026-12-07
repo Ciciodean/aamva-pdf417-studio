@@ -209,6 +209,23 @@
               </select>
             </div>
           </div>
+          <div class="grid2 fgrid">
+            <div><label>Hair colour (DAZ)</label>
+              <select id="f_DAZ">
+                <option value="BRO">BRO — brown</option>
+                <option value="BLK">BLK — black</option>
+                <option value="BLN">BLN — blonde</option>
+                <option value="GRY">GRY — gray</option>
+                <option value="RED">RED — red / auburn</option>
+                <option value="SDY">SDY — sandy</option>
+                <option value="WHI">WHI — white</option>
+                <option value="BLD">BLD — bald</option>
+                <option value="UNK">UNK — unknown</option>
+              </select>
+              <div class="hint">Optional in Annex&nbsp;D. Three-letter AAMVA D20 codes, as used for eyes.</div>
+            </div>
+            <div><label>Weight <span id="wunit">(lb)</span></label><input id="f_DAW" value="185"></div>
+          </div>
         </fieldset>
 
         <fieldset>
@@ -747,6 +764,8 @@ function onJuri(){
   document.getElementById('version').value = j.default_version === '11' ? '11' : '10';
   const can = j.country==='CAN';
   document.getElementById('hunit').textContent = can ? '(cm)' : '(in)';
+  const wu = document.getElementById('wunit');
+  if(wu) wu.textContent = can ? '(kg)' : '(lb)';
   document.getElementById('postalhint').textContent = can
     ? 'Canada: A1A 1A1 format'
     : 'U.S.: ZIP or ZIP+4 — zero-filled to 9 digits';
@@ -755,6 +774,8 @@ function onJuri(){
     '<option value="">none</option><option value="Z'+j.code[0]+'">Z'+j.code[0]+' — '+j.name+'</option>';
   if(can){ document.getElementById('f_DAU').value = '181'; }
   else { document.getElementById('f_DAU').value = '68'; }
+  const wEl = document.getElementById('f_DAW');
+  if(wEl) wEl.value = can ? '82' : '185';
   if(can){ document.getElementById('f_DAK').value = 'H0H 0H0'; }
   else { document.getElementById('f_DAK').value = '23269'; }
   toggleV11();
@@ -797,12 +818,16 @@ function zfields(){
 /* ---------- collect form ---------- */
 function collect(){
   const f = {};
-  const ids = ['DCS','DAC','DAD','DAQ','DBB','DBD','DBA','DBC','DAU','DAY',
+  const ids = ['DCS','DAC','DAD','DAQ','DBB','DBD','DBA','DBC','DAU','DAY','DAZ',
                'DAG','DAI','DAJ','DAK','DCA','DCB','DCD','DDK','DDL','DDM','DDN','DCF','DCK'];
   ids.forEach(k=>{
     const el = document.getElementById('f_'+k);
     if(el && el.value.trim() !== '') f[k] = el.value.trim();
   });
+  // Weight: DAW is pounds, DAX is kilograms — one control, country decides.
+  const wEl = document.getElementById('f_DAW');
+  if(wEl && wEl.value.trim() !== '')
+    f[countrySel.value==='CAN' ? 'DAX' : 'DAW'] = wEl.value.trim();
   // DDA (Compliance Type) is mandatory in Annex D — "Required for DHS compliant
   // licenses" — so it is emitted at F rather than being removed with the Flags
   // section. DDK/DDL stay optional and are simply never sent by the UI now.

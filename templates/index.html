@@ -483,34 +483,6 @@
 
         <div id="c128geometry" style="font-size:12.5px;color:#5f7080;margin:10px 0"></div>
 
-        <div style="border-top:1px solid #dde5ec;margin-top:16px;padding-top:12px">
-          <label style="margin-top:0">Codeword trace <span class="hint" style="display:inline;font-weight:400">— every symbol character, in order</span></label>
-          <div id="c128codewords" style="max-height:220px;overflow:auto"></div>
-        </div>
-
-        <div style="border-top:1px solid #dde5ec;margin-top:14px;padding-top:12px">
-          <label style="margin-top:0">Check character working</label>
-          <div id="c128check"></div>
-        </div>
-
-        <div style="border-top:1px solid #dde5ec;margin-top:14px;padding-top:12px">
-          <label style="margin-top:0">Card-back layout preview</label>
-          <p class="hint" style="margin-top:2px">Composes both symbols on an ISO/IEC 7810 ID-1 canvas (85.60 × 53.98 mm). No artwork — symbols only.</p>
-          <button class="btn ghost" style="padding:7px 14px;margin-top:6px" onclick="buildCardBack()">Render layout preview</button>
-          <div class="preview" id="cardbackPreview" style="margin-top:12px;padding:12px;display:none"></div>
-        </div>
-
-        <table style="margin-top:16px">
-          <tr><th style="width:34%">Code 128 (ISO/IEC 15417)</th><th></th></tr>
-          <tr><td>Symbol characters</td><td>11 modules each (3 bars + 3 spaces); stop = 13 modules</td></tr>
-          <tr><td>Code sets</td><td>A: ASCII 0–95 · B: ASCII 32–127 · C: digit pairs 00–99</td></tr>
-          <tr><td>Check character</td><td>Weighted mod-103, mandatory; not printed, not transmitted</td></tr>
-          <tr><td>Self-checking</td><td>Bar modules even, space modules odd — per character</td></tr>
-          <tr><td>Error correction</td><td><strong>None.</strong> Detection only — a scratch can kill the symbol</td></tr>
-          <tr><td>Quiet zone</td><td>≥ 10X each side</td></tr>
-          <tr><td>Min X-dimension</td><td>0.191 mm (AIM) · 0.495 mm (GS1 general distribution)</td></tr>
-        </table>
-        <p class="hint">The full technical reference — symbol structure, code sets, checksum algorithm, function characters, GS1-128 and physical specs — is in the <a href="#" onclick="showTab('ref');return false;" style="color:#0b5cad;font-weight:600">Code 128 reference</a> tab. A standalone copy is also saved as <code>Code128_Research_Report.html</code>.</p>
       </div>
 
       <!-- ================= CODE 128 REFERENCE ================= -->
@@ -978,14 +950,6 @@ function render(d){
     dlB.setAttribute('download','card_back_both_barcodes.png');
   } else dlB.style.display='none';
 
-  // card-back preview box (Code 128 tab) gets the composed image too
-  const cb = document.getElementById('cardbackPreview');
-  if(d.card_back_png && cb){
-    cb.style.display='block';
-    cb.innerHTML = `<img alt="Card-back layout preview" src="data:image/png;base64,${d.card_back_png}" style="max-width:100%">
-      <p class="hint" style="text-align:left;margin-top:8px">PDF417 (AAMVA payload) + Code 128 (<code>${esc(d.code128?d.code128.data:'—')}</code>) on one ID-1 canvas</p>`;
-  }
-
   // field table: parse our own payload for consistency
   doParse(d.payload, true);
 }
@@ -1129,8 +1093,6 @@ async function buildC128(){
       pv.innerHTML = `<div class="err" style="display:block;text-align:left">${esc(d.error||'failed')}</div>`;
       window.__c128 = null; syncC128Download();
       const ts = document.getElementById('c128statsTop'); if(ts) ts.innerHTML='';
-      document.getElementById('c128codewords').innerHTML='';
-      document.getElementById('c128check').innerHTML='';
       return;
     }
     // The symbol has exactly one home: the always-visible Symbols panel.
@@ -1174,24 +1136,6 @@ async function buildC128(){
         <td class="lbl">${c.modules}</td>
         <td>${c.parity_ok ? '<span style="color:#2f6b2f">✓</span>' : '<span style="color:#9c2f2f">✗</span>'}</td>
       </tr>`).join('');
-    document.getElementById('c128codewords').innerHTML =
-      `<table><thead><tr><th>Value</th><th>Meaning</th><th>Set</th><th>Pattern</th><th>Modules</th><th>Parity</th></tr></thead>
-       <tbody>${rows}</tbody></table>`;
-
-    // check character working
-    const ck = d.check;
-    const terms = ck.terms.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td></tr>`).join('');
-    document.getElementById('c128check').innerHTML =
-      `<div style="font-size:13px;margin-bottom:8px">
-         <code>${esc(ck.formula)}</code><br>
-         weighted sum = <strong>${ck.weighted_sum}</strong> &nbsp;·&nbsp;
-         mod 103 = <strong>${ck.mod_103}</strong> &nbsp;·&nbsp;
-         check character = <strong>${esc(ck.check_char)}</strong>
-       </div>
-       <div style="max-height:160px;overflow:auto">
-         <table><thead><tr><th>Position</th><th>Value</th><th>Weight</th><th>Product</th></tr></thead>
-         <tbody>${terms}</tbody></table>
-       </div>`;
     return true;
   }catch(e){
     const msg = String(e).includes('fetch') || String(e).includes('Failed')
@@ -1204,31 +1148,6 @@ async function buildC128(){
   }
 }
 
-/* ---------- card-back layout preview ---------- */
-async function buildCardBack(){
-  const layout = document.getElementById('c128layout').value;
-  const box = document.getElementById('cardbackPreview');
-  box.style.display='block';
-  box.innerHTML = '<div class="empty" style="padding:20px">Rendering…</div>';
-  const body = {
-    fields: collect(),
-    jurisdiction: juriSel.value,
-    version: document.getElementById('version').value,
-    profile: document.getElementById('profile').value,
-    columns: +document.getElementById('columns').value,
-    security_level: +document.getElementById('ecl').value,
-    c128_layout: layout,
-    c128_custom: (layout==='custom' ? document.getElementById('c128custom').value : null),
-  };
-  try{
-    const r = await fetch('/api/card-back',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(body)});
-    const d = await r.json();
-    if(!d.ok){ box.innerHTML = `<div class="err" style="display:block;text-align:left">${esc((d.errors||[d.error]).join('<br>'))}</div>`; return; }
-    box.innerHTML = `<img alt="Card-back layout preview" src="data:image/png;base64,${d.png}" style="max-width:100%">
-      <p class="hint" style="text-align:left;margin-top:8px">Code 128 content: <code>${esc(d.code128||'—')}</code></p>`;
-  }catch(e){ box.innerHTML = `<div class="err" style="display:block;text-align:left">${esc(String(e))}</div>`; }
-}
 
 /* ---------- image decode ---------- */
 async function decodeImage(input){

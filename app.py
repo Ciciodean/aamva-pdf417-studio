@@ -24,7 +24,7 @@ app = Flask(__name__)
 
 # Bumped whenever the UI changes shape, so a stale browser cache is obvious
 # on screen rather than a silent "it's still there" report.
-BUILD_STAMP = "2026-12-07n"
+BUILD_STAMP = "2026-12-07o"
 
 
 @app.after_request
@@ -188,7 +188,8 @@ def build():
                 mw = float(d.get("c128_module_width") or 0.33)
                 cimg = core.render_code128(
                     cdata, module_width=mw, module_height=15.0,
-                    write_text=True, label=label, transparent=t_c128)
+                    write_text=bool(d.get("c128_write_text", False)),
+                    label=label, transparent=t_c128)
                 cok, cfmt, cval = core.verify_symbol(cimg, "Code128")
                 import code128_core as c128eng
                 enc = c128eng.encode_code128(cdata)
@@ -296,7 +297,7 @@ def code128():
         img = c128.render_symbol(
             enc, module_px=max(1, round(mw / 25.4 * 300)),
             bar_height_px=max(10, round(mh / 25.4 * 300)),
-            show_hri=bool(d.get("write_text", True)),
+            show_hri=bool(d.get("write_text", False)),
             transparent=t_c128)
         if d.get("specimen", False):
             from PIL import Image, ImageDraw, ImageFont

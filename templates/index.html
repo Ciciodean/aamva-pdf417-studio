@@ -458,9 +458,7 @@
           <div><label>Bar height (mm)</label>
             <input id="c128mh" type="number" value="15" min="3" max="60" step="1" onchange="buildC128()"></div>
           <div><label>&nbsp;</label>
-            <label style="display:flex;gap:7px;align-items:center;font-weight:500;margin:0">
-              <input type="checkbox" id="c128text" checked style="width:auto" onchange="buildC128()"> Print HRI
-            </label>
+            <span class="hint" style="margin:0">No HRI text — the bars only</span>
           </div>
         </div>
 
@@ -1100,7 +1098,6 @@ async function buildC128(){
     mode: C128MODE,
     module_width: +document.getElementById('c128mw').value || 0.33,
     module_height: +document.getElementById('c128mh').value || 15,
-    write_text: document.getElementById('c128text').checked,
     bg_code128: BGMODE.code128,
     start_set: (document.getElementById('c128start')||{}).value || 'auto',
   };

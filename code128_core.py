@@ -453,7 +453,7 @@ def render_symbol(enc: Encoding,
                   bar_height_px: int = 120,
                   total_height_mm: float | None = None,
                   dpi: int = 300,
-                  show_hri: bool = True,
+                  show_hri: bool = False,
                   show_check: bool = False,
                   transparent: bool = False) -> "Image":
     """Draw the symbol. Quiet zones are included (10 modules each side).

@@ -786,7 +786,7 @@ def build_code128_data(fields: dict, layout: str = "daq",
 
 def render_code128(data: str, module_width: float = 0.33,
                    module_height: float = 15.0, quiet_zone: float = 6.5,
-                   font_size: int = 10, write_text: bool = True,
+                   font_size: int = 10, write_text: bool = False,
                    label: str | None = None, start_set: str | None = None,
                    fnc1_first: bool = False, transparent: bool = False):
     """Render Code 128 to a PIL image using the native engine.
@@ -905,7 +905,7 @@ def render_card_back(payload: str, code128_data: str | None = None,
         d.text((24, y), "Code 128 — jurisdiction-defined 1D symbol "
                         "(e.g. inventory control number)", fill=sub, font=F(19, bold=False))
         c128 = render_code128(code128_data, module_width=module_width,
-                              module_height=module_height, write_text=True,
+                              module_height=module_height, write_text=False,
                               font_size=9, label=None)
         c128 = fit(c128, W - 2 * 250, H - y - 60 - 20)
         card.paste(c128, (centered_x(c128), y + 34))
